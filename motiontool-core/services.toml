@@ -1,0 +1,289 @@
+# Curated service recommendations for the Startup page.
+#
+#   name       = the service's key name (as in services.msc → Properties)
+#   recommend  = "keep" | "manual" | "disabled"
+#                "manual" means Windows starts it when something needs it.
+#   risk       = "safe" | "moderate" | "advanced"
+#   why        = shown under the service
+#
+# Services not on a PC are skipped. Changes are recorded in History and can be undone.
+
+[[service]]
+name = "DiagTrack"
+title = "Connected User Experiences and Telemetry"
+category = "Telemetry"
+recommend = "disabled"
+risk = "safe"
+why = "Sends diagnostic and usage data to Microsoft. Nothing you use depends on it."
+
+[[service]]
+name = "dmwappushservice"
+title = "Device Management WAP Push"
+category = "Telemetry"
+recommend = "manual"
+risk = "safe"
+why = "Routes device-management messages; only used on work-managed PCs."
+
+[[service]]
+name = "WerSvc"
+title = "Windows Error Reporting"
+category = "Telemetry"
+recommend = "manual"
+risk = "safe"
+why = "Sends crash reports. Manual still lets it run when an app crashes."
+
+[[service]]
+name = "PcaSvc"
+title = "Program Compatibility Assistant"
+category = "Telemetry"
+recommend = "manual"
+risk = "safe"
+why = "Watches old programs for compatibility problems."
+
+[[service]]
+name = "RetailDemo"
+title = "Retail Demo"
+category = "Rarely used"
+recommend = "disabled"
+risk = "safe"
+why = "Only for PCs on display in shops."
+
+[[service]]
+name = "MapsBroker"
+title = "Downloaded Maps Manager"
+category = "Rarely used"
+recommend = "manual"
+risk = "safe"
+why = "Keeps offline maps up to date for the Maps app."
+
+[[service]]
+name = "lfsvc"
+title = "Geolocation"
+category = "Rarely used"
+recommend = "manual"
+risk = "safe"
+why = "Gives apps your location. Manual still works when an app asks."
+
+[[service]]
+name = "TrkWks"
+title = "Distributed Link Tracking Client"
+category = "Rarely used"
+recommend = "manual"
+risk = "safe"
+why = "Keeps shortcuts working when files move between network PCs."
+
+[[service]]
+name = "Fax"
+title = "Fax"
+category = "Rarely used"
+recommend = "manual"
+risk = "safe"
+why = "Sends and receives faxes."
+
+[[service]]
+name = "wisvc"
+title = "Windows Insider"
+category = "Rarely used"
+recommend = "manual"
+risk = "safe"
+why = "Only needed in the Windows Insider Program."
+
+[[service]]
+name = "WMPNetworkSvc"
+title = "Windows Media Player Network Sharing"
+category = "Rarely used"
+recommend = "manual"
+risk = "safe"
+why = "Shares your media library with other devices."
+
+[[service]]
+name = "PhoneSvc"
+title = "Phone Service"
+category = "Rarely used"
+recommend = "manual"
+risk = "safe"
+why = "Manages phone state for calling apps."
+
+[[service]]
+name = "SEMgrSvc"
+title = "Payments and NFC/SE Manager"
+category = "Rarely used"
+recommend = "manual"
+risk = "safe"
+why = "Tap-to-pay with NFC, which few PCs have."
+
+[[service]]
+name = "WalletService"
+title = "WalletService"
+category = "Rarely used"
+recommend = "manual"
+risk = "safe"
+why = "Holds data for wallet apps."
+
+[[service]]
+name = "WpcMonSvc"
+title = "Parental Controls"
+category = "Rarely used"
+recommend = "manual"
+risk = "safe"
+why = "Enforces Microsoft Family limits. Keep it if a child uses this PC."
+
+[[service]]
+name = "AJRouter"
+title = "AllJoyn Router"
+category = "Rarely used"
+recommend = "manual"
+risk = "safe"
+why = "An old smart-home protocol almost nothing uses now."
+
+[[service]]
+name = "SSDPSRV"
+title = "SSDP Discovery"
+category = "Network"
+recommend = "manual"
+risk = "safe"
+why = "Finds network devices such as media servers. Manual still finds them when asked."
+
+[[service]]
+name = "upnphost"
+title = "UPnP Device Host"
+category = "Network"
+recommend = "manual"
+risk = "safe"
+why = "Lets this PC host UPnP devices."
+
+[[service]]
+name = "SharedAccess"
+title = "Internet Connection Sharing"
+category = "Network"
+recommend = "manual"
+risk = "safe"
+why = "Shares this PC's connection with others. Mobile hotspot uses it when on."
+
+[[service]]
+name = "icssvc"
+title = "Windows Mobile Hotspot"
+category = "Network"
+recommend = "manual"
+risk = "safe"
+why = "Turns on when you start a mobile hotspot."
+
+[[service]]
+name = "RemoteRegistry"
+title = "Remote Registry"
+category = "Security"
+recommend = "disabled"
+risk = "safe"
+why = "Lets other computers change this PC's registry. Off by default; keep it off."
+
+[[service]]
+name = "RemoteAccess"
+title = "Routing and Remote Access"
+category = "Security"
+recommend = "disabled"
+risk = "safe"
+why = "Turns this PC into a router or VPN server."
+
+[[service]]
+name = "edgeupdate"
+title = "Microsoft Edge Update"
+category = "Updaters"
+recommend = "manual"
+risk = "safe"
+why = "Edge still updates itself through its scheduled task."
+
+[[service]]
+name = "edgeupdatem"
+title = "Microsoft Edge Update (on demand)"
+category = "Updaters"
+recommend = "manual"
+risk = "safe"
+why = "Started when Edge checks for updates."
+
+[[service]]
+name = "XblAuthManager"
+title = "Xbox Live Auth Manager"
+category = "Gaming"
+recommend = "manual"
+risk = "safe"
+why = "Signs in to Xbox services. Manual still starts it for Game Pass and Xbox games."
+
+[[service]]
+name = "XblGameSave"
+title = "Xbox Live Game Save"
+category = "Gaming"
+recommend = "manual"
+risk = "safe"
+why = "Syncs saves for Xbox and Game Pass games when they run."
+
+[[service]]
+name = "XboxNetApiSvc"
+title = "Xbox Live Networking"
+category = "Gaming"
+recommend = "manual"
+risk = "safe"
+why = "Multiplayer networking for Xbox games, started when needed."
+
+[[service]]
+name = "XboxGipSvc"
+title = "Xbox Accessory Management"
+category = "Gaming"
+recommend = "manual"
+risk = "safe"
+why = "Updates and configures Xbox controllers. Manual still works when one is connected."
+
+[[service]]
+name = "WSearch"
+title = "Windows Search"
+category = "Keep as it is"
+recommend = "keep"
+risk = "moderate"
+why = "Indexes files so Start and Explorer search are instant. Turning it off makes search slow."
+
+[[service]]
+name = "SysMain"
+title = "SysMain (Superfetch)"
+category = "Keep as it is"
+recommend = "keep"
+risk = "moderate"
+why = "Preloads apps you use often. Turning it off rarely helps on an SSD and can slow app starts."
+
+[[service]]
+name = "Spooler"
+title = "Print Spooler"
+category = "Keep as it is"
+recommend = "keep"
+risk = "moderate"
+why = "Needed to print or save as PDF. Only disable it on a PC that never prints."
+
+[[service]]
+name = "DoSvc"
+title = "Delivery Optimization"
+category = "Keep as it is"
+recommend = "keep"
+risk = "advanced"
+why = "Downloads Windows and Store updates. Turn off sharing with other PCs in Optimise instead."
+
+[[service]]
+name = "wuauserv"
+title = "Windows Update"
+category = "Keep as it is"
+recommend = "keep"
+risk = "advanced"
+why = "Security fixes. Choose how updates arrive in Optimise › Updates instead."
+
+[[service]]
+name = "WbioSrvc"
+title = "Windows Biometric Service"
+category = "Keep as it is"
+recommend = "keep"
+risk = "moderate"
+why = "Windows Hello face and fingerprint sign-in."
+
+[[service]]
+name = "CDPSvc"
+title = "Connected Devices Platform"
+category = "Keep as it is"
+recommend = "keep"
+risk = "moderate"
+why = "Phone Link, Nearby sharing and Bluetooth audio features use it."

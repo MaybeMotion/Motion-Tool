@@ -1,0 +1,1187 @@
+# MotionTool app catalogue.
+#
+# Every `winget` id below was checked with `winget search` and
+# `winget show --id <id> -e -s winget` on 2026-12-06 (publisher and homepage
+# confirmed). Apps that aren't on winget carry a `fallback`: an official
+# HTTPS download from the vendor's own domain, checked before it runs.
+# Apps with neither are marked `needs_url = true` and can't be installed yet.
+#
+# Fields
+#   id           short unique id (used in profiles and bundles)
+#   name, category, description
+#   open_source  true for OSI-licensed apps
+#   icon         optional image name (MotionTool draws a monogram if absent)
+#   homepage     the official site
+#   winget       winget package id (installed with --exact from the winget source)
+#   detect_name  optional: an "Apps & features" display name to detect apps not installed by winget
+#   note         shown under the app
+#   [app.fallback]
+#     url          https URL on the vendor's domain
+#     domains      allowed hosts (the URL and every redirect must stay on them)
+#     sha256       optional pinned hash
+#     signer       optional: the Authenticode signer must contain this text
+#     kind         "exe" or "msi"
+#     silent_args  arguments for an unattended install; empty = the installer shows its own window
+#
+# Your own entries go in %APPDATA%\Motion\MotionTool\custom-apps.toml (same format;
+# MotionTool's Apps page writes it for you).
+
+[[bundle]]
+id = "proton"
+name = "Proton suite"
+apps = ["proton-vpn", "proton-mail", "proton-drive", "proton-pass", "proton-authenticator"]
+
+[[bundle]]
+id = "louis-essentials"
+name = "Louis' Essentials"
+apps = ["vesktop", "nuvio", "steam", "bambu-studio", "jagex-launcher", "brave", "claude", "chatgpt", "riot-client", "bleachbit", "proton-vpn", "vlc", "artcraft", "fdm", "git"]
+
+# ---------------------------------------------------------------- Louis' Essentials
+
+[[app]]
+id = "vesktop"
+name = "Vesktop"
+category = "Social"
+description = "Discord desktop app with Vencord built in: snappier, with plugins and themes."
+open_source = true
+homepage = "https://github.com/Vencord/Vesktop"
+winget = "Vencord.Vesktop"
+
+[[app]]
+id = "nuvio"
+name = "Nuvio"
+category = "Media"
+description = "Nuvio Desktop: a media client for collections, watch progress and streams from your own sources."
+open_source = true
+homepage = "https://github.com/NuvioMedia/NuvioDesktop"
+winget = "NuvioMedia.NuvioDesktop"
+note = "winget has Nuvio Desktop by NuvioMedia (an alpha). Check it's the Nuvio you mean."
+
+[[app]]
+id = "steam"
+name = "Steam"
+category = "Gaming"
+description = "Valve's game store and launcher."
+open_source = false
+homepage = "https://store.steampowered.com/about/"
+winget = "Valve.Steam"
+
+[[app]]
+id = "bambu-studio"
+name = "Bambu Studio"
+category = "Making"
+description = "Bambu Lab's slicer for 3D printing, with project-based workflows."
+open_source = true
+homepage = "https://github.com/bambulab/BambuStudio"
+winget = "Bambulab.Bambustudio"
+
+[[app]]
+id = "jagex-launcher"
+name = "Jagex Launcher"
+category = "Gaming"
+description = "Jagex's launcher for Old School RuneScape and RuneScape."
+open_source = false
+homepage = "https://www.jagex.com/"
+detect_name = "Jagex Launcher"
+note = "Not on winget. Downloaded from Jagex's own CDN and checked for Jagex's signature; its installer shows its own window."
+[app.fallback]
+url = "https://cdn.jagex.com/Jagex%20Launcher%20Installer.exe"
+domains = ["cdn.jagex.com"]
+signer = "Jagex"
+kind = "exe"
+silent_args = ""
+
+[[app]]
+id = "brave"
+name = "Brave Browser"
+category = "Browsers"
+description = "Fast Chromium-based browser with built-in ad and tracker blocking."
+open_source = true
+homepage = "https://brave.com/download"
+winget = "Brave.Brave"
+
+[[app]]
+id = "claude"
+name = "Claude"
+category = "AI"
+description = "Anthropic's Claude desktop app."
+open_source = false
+homepage = "https://claude.ai/download"
+winget = "Anthropic.Claude"
+
+[[app]]
+id = "chatgpt"
+name = "ChatGPT"
+category = "AI"
+description = "OpenAI's ChatGPT desktop app."
+open_source = false
+homepage = "https://openai.com/chatgpt/desktop/"
+winget = "OpenAI.ChatGPT"
+
+[[app]]
+id = "riot-client"
+name = "Riot Client"
+category = "Gaming"
+description = "Riot Games' launcher for VALORANT, League of Legends and more."
+open_source = false
+homepage = "https://www.riotgames.com/"
+detect_name = "Riot Client"
+needs_url = true
+note = "Not on winget as its own package, and no official standalone download could be verified. winget has per-region game packages that install the Riot Client too (e.g. RiotGames.Valorant.EU, RiotGames.LeagueOfLegends.EUW)."
+
+[[app]]
+id = "bleachbit"
+name = "BleachBit"
+category = "Utilities"
+description = "Frees disk space and clears traces: caches, cookies, history, temp files."
+open_source = true
+homepage = "https://www.bleachbit.org/"
+winget = "BleachBit.BleachBit"
+
+[[app]]
+id = "proton-vpn"
+name = "Proton VPN"
+category = "Privacy"
+description = "Swiss no-logs VPN from the makers of Proton Mail, with a free tier."
+open_source = true
+homepage = "https://protonvpn.com/"
+winget = "Proton.ProtonVPN"
+
+# ---------------------------------------------------------------- Proton suite (winget ids checked 2026-12-06)
+
+[[app]]
+id = "proton-mail"
+name = "Proton Mail"
+category = "Privacy"
+description = "Proton's end-to-end encrypted email, with the calendar built in."
+open_source = true
+homepage = "https://proton.me/mail"
+winget = "Proton.ProtonMail"
+
+[[app]]
+id = "proton-drive"
+name = "Proton Drive"
+category = "Privacy"
+description = "End-to-end encrypted cloud storage that syncs a folder on this PC."
+open_source = true
+homepage = "https://proton.me/drive"
+winget = "Proton.ProtonDrive"
+
+[[app]]
+id = "proton-pass"
+name = "Proton Pass"
+category = "Privacy"
+description = "Proton's end-to-end encrypted password manager."
+open_source = true
+homepage = "https://proton.me/pass"
+winget = "Proton.ProtonPass"
+
+[[app]]
+id = "proton-authenticator"
+name = "Proton Authenticator"
+category = "Privacy"
+description = "Two-factor codes, end-to-end encrypted and synced across devices."
+open_source = true
+homepage = "https://proton.me/authenticator"
+winget = "Proton.ProtonAuthenticator"
+
+[[app]]
+id = "proton-mail-bridge"
+name = "Proton Mail Bridge"
+category = "Privacy"
+description = "Lets Outlook, Thunderbird and other mail apps use your Proton Mail account (paid plans)."
+open_source = true
+homepage = "https://proton.me/mail/bridge"
+winget = "Proton.ProtonMailBridge"
+
+[[app]]
+id = "vlc"
+name = "VLC media player"
+category = "Media"
+description = "Plays almost any video or audio file, disc or stream."
+open_source = true
+homepage = "https://www.videolan.org/vlc/"
+winget = "VideoLAN.VLC"
+
+[[app]]
+id = "artcraft"
+name = "ArtCraft"
+category = "Making"
+description = "ArtCraft desktop app (getartcraft.com)."
+open_source = true
+homepage = "https://getartcraft.com/"
+winget = "ArtCraft.ArtCraft"
+note = "winget's closest match for \"ArtCraft Launcher\" is ArtCraft by artcraft (getartcraft.com). Check it's the one you mean."
+
+[[app]]
+id = "fdm"
+name = "Free Download Manager"
+category = "Downloads"
+description = "Download accelerator with pause/resume, scheduling and torrents."
+open_source = false
+homepage = "https://www.freedownloadmanager.org/"
+winget = "SoftDeluxe.FreeDownloadManager"
+
+[[app]]
+id = "git"
+name = "Git"
+category = "Dev"
+description = "Git for Windows: version control, Git Bash and the credential manager."
+open_source = true
+homepage = "https://gitforwindows.org/"
+winget = "Git.Git"
+
+# ---------------------------------------------------------------- Essentials
+
+[[app]]
+id = "7zip"
+name = "7-Zip"
+category = "Essentials"
+description = "File archiver with a high compression ratio; opens zip, rar, 7z, iso and more."
+open_source = true
+homepage = "https://7-zip.org/"
+winget = "7zip.7zip"
+
+[[app]]
+id = "everything"
+name = "Everything"
+category = "Essentials"
+description = "Finds any file or folder by name, instantly."
+open_source = false
+homepage = "https://www.voidtools.com/"
+winget = "voidtools.Everything"
+
+[[app]]
+id = "powertoys"
+name = "PowerToys"
+category = "Essentials"
+description = "Microsoft's power-user tools: FancyZones, PowerRename, Color Picker, Command Palette…"
+open_source = true
+homepage = "https://github.com/microsoft/PowerToys"
+winget = "Microsoft.PowerToys"
+
+[[app]]
+id = "sharex"
+name = "ShareX"
+category = "Essentials"
+description = "Screenshots and screen recording with annotation and upload."
+open_source = true
+homepage = "https://getsharex.com/"
+winget = "ShareX.ShareX"
+
+[[app]]
+id = "notepad-plus-plus"
+name = "Notepad++"
+category = "Essentials"
+description = "Fast tabbed text and code editor."
+open_source = true
+homepage = "https://notepad-plus-plus.org/"
+winget = "Notepad++.Notepad++"
+
+[[app]]
+id = "bitwarden"
+name = "Bitwarden"
+category = "Essentials"
+description = "Password manager that syncs across your devices."
+open_source = true
+homepage = "https://bitwarden.com/"
+winget = "Bitwarden.Bitwarden"
+
+[[app]]
+id = "keepassxc"
+name = "KeePassXC"
+category = "Essentials"
+description = "Offline password manager: your passwords in one encrypted file."
+open_source = true
+homepage = "https://keepassxc.org/"
+winget = "KeePassXCTeam.KeePassXC"
+
+[[app]]
+id = "qbittorrent"
+name = "qBittorrent"
+category = "Essentials"
+description = "Ad-free BitTorrent client."
+open_source = true
+homepage = "https://www.qbittorrent.org/"
+winget = "qBittorrent.qBittorrent"
+
+# ---------------------------------------------------------------- Gaming
+
+[[app]]
+id = "obs"
+name = "OBS Studio"
+category = "Gaming"
+description = "Recording and live streaming."
+open_source = true
+homepage = "https://obsproject.com/"
+winget = "OBSProject.OBSStudio"
+
+# ---------------------------------------------------------------- Hardware & monitoring
+
+[[app]]
+id = "librehardwaremonitor"
+name = "LibreHardwareMonitor"
+category = "Hardware"
+description = "Temperatures, fan speeds, voltages, loads and clocks (MotionMonitor can read it)."
+open_source = true
+homepage = "https://github.com/LibreHardwareMonitor/LibreHardwareMonitor"
+winget = "LibreHardwareMonitor.LibreHardwareMonitor"
+
+[[app]]
+id = "crystaldiskinfo"
+name = "CrystalDiskInfo"
+category = "Hardware"
+description = "Drive health and S.M.A.R.T. readings for SSDs and hard drives."
+open_source = true
+homepage = "https://crystalmark.info/en/software/crystaldiskinfo/"
+winget = "CrystalDewWorld.CrystalDiskInfo"
+
+[[app]]
+id = "crystaldiskmark"
+name = "CrystalDiskMark"
+category = "Hardware"
+description = "Quick drive speed benchmark."
+open_source = true
+homepage = "https://crystalmark.info/en/software/crystaldiskmark/"
+winget = "CrystalDewWorld.CrystalDiskMark"
+
+[[app]]
+id = "windirstat"
+name = "WinDirStat"
+category = "Hardware"
+description = "Disk usage treemap and statistics."
+open_source = true
+homepage = "https://windirstat.net/"
+winget = "WinDirStat.WinDirStat"
+
+# ---------------------------------------------------------------- Dev
+
+[[app]]
+id = "vscode"
+name = "Visual Studio Code"
+category = "Dev"
+description = "Microsoft's code editor."
+open_source = false
+homepage = "https://code.visualstudio.com/"
+winget = "Microsoft.VisualStudioCode"
+note = "The editor's source is MIT; Microsoft's build is under its own licence (VSCodium is the fully open build)."
+
+[[app]]
+id = "vscodium"
+name = "VSCodium"
+category = "Dev"
+description = "VS Code built from source without Microsoft's telemetry and branding."
+open_source = true
+homepage = "https://vscodium.com/"
+winget = "VSCodium.VSCodium"
+
+[[app]]
+id = "rustup"
+name = "rustup (Rust toolchain)"
+category = "Dev"
+description = "Installs and updates Rust: stable, beta and nightly toolchains."
+open_source = true
+homepage = "https://rust-lang.github.io/rustup/"
+winget = "Rustlang.Rustup"
+note = "Building Rust on Windows also needs the Visual Studio C++ Build Tools."
+
+[[app]]
+id = "nodejs-lts"
+name = "Node.js LTS"
+category = "Dev"
+description = "JavaScript runtime, long-term-support release, with npm."
+open_source = true
+homepage = "https://nodejs.org/"
+winget = "OpenJS.NodeJS.LTS"
+
+[[app]]
+id = "python"
+name = "Python 3.15"
+category = "Dev"
+description = "The Python language from python.org, with pip."
+open_source = true
+homepage = "https://www.python.org/"
+winget = "Python.Python.3.15"
+
+[[app]]
+id = "windows-terminal"
+name = "Windows Terminal"
+category = "Dev"
+description = "Tabbed terminal for PowerShell, Command Prompt and WSL."
+open_source = true
+homepage = "https://github.com/microsoft/terminal"
+winget = "Microsoft.WindowsTerminal"
+note = "Already part of Windows 11."
+
+[[app]]
+id = "github-desktop"
+name = "GitHub Desktop"
+category = "Dev"
+description = "Git and GitHub with a friendly interface."
+open_source = true
+homepage = "https://github.com/apps/desktop"
+winget = "GitHub.GitHubDesktop"
+
+# ---------------------------------------------------------------- Making
+
+[[app]]
+id = "orcaslicer"
+name = "OrcaSlicer"
+category = "Making"
+description = "Slicer for Bambu, Prusa, Voron, Creality and other 3D printers."
+open_source = true
+homepage = "https://orcaslicer.com/"
+winget = "SoftFever.OrcaSlicer"
+
+[[app]]
+id = "prusaslicer"
+name = "PrusaSlicer"
+category = "Making"
+description = "Prusa Research's slicer, also for many other printers."
+open_source = true
+homepage = "https://www.prusa3d.com/prusaslicer/"
+winget = "Prusa3D.PrusaSlicer"
+
+[[app]]
+id = "openscad"
+name = "OpenSCAD"
+category = "Making"
+description = "Script-based solid 3D CAD."
+open_source = true
+homepage = "https://openscad.org/"
+winget = "OpenSCAD.OpenSCAD"
+note = "winget's stable OpenSCAD is 2021.01; newer builds are only in OpenSCAD.OpenSCAD.Nightly."
+
+[[app]]
+id = "blender"
+name = "Blender"
+category = "Making"
+description = "3D modelling, sculpting, animation and rendering."
+open_source = true
+homepage = "https://www.blender.org/"
+winget = "BlenderFoundation.Blender"
+
+# ---------------------------------------------------------------- Utilities
+
+[[app]]
+id = "ventoy"
+name = "Ventoy"
+category = "Utilities"
+description = "Bootable USB for many ISOs at once: copy the files, boot, pick one."
+open_source = true
+homepage = "https://www.ventoy.net/"
+winget = "Ventoy.Ventoy"
+
+[[app]]
+id = "rufus"
+name = "Rufus"
+category = "Utilities"
+description = "Makes bootable USB drives from ISOs."
+open_source = true
+homepage = "https://rufus.ie/"
+winget = "Rufus.Rufus"
+
+[[app]]
+id = "handbrake"
+name = "HandBrake"
+category = "Utilities"
+description = "Video converter and compressor."
+open_source = true
+homepage = "https://handbrake.fr/"
+winget = "HandBrake.HandBrake"
+
+[[app]]
+id = "audacity"
+name = "Audacity"
+category = "Utilities"
+description = "Audio recording and editing."
+open_source = true
+homepage = "https://www.audacityteam.org/"
+winget = "Audacity.Audacity"
+
+[[app]]
+id = "flameshot"
+name = "Flameshot"
+category = "Utilities"
+description = "Simple screenshots with quick annotation."
+open_source = true
+homepage = "https://flameshot.org/"
+winget = "Flameshot.Flameshot"
+
+[[app]]
+id = "ditto"
+name = "Ditto"
+category = "Utilities"
+description = "Clipboard history: everything you copied, searchable."
+open_source = true
+homepage = "https://sabrogden.github.io/Ditto/"
+winget = "Ditto.Ditto"
+
+[[app]]
+id = "twinkle-tray"
+name = "Twinkle Tray"
+category = "Utilities"
+description = "Brightness sliders for every monitor in the tray."
+open_source = true
+homepage = "https://twinkletray.com/"
+winget = "xanderfrangos.twinkletray"
+
+# ---------------------------------------------------------------- More apps (winget ids checked with winget show, 2026-12-06)
+
+[[app]]
+id = "helium"
+name = "Helium"
+category = "Browsers"
+description = "Light, private Chromium browser from the imput team: uBlock Origin built in, no telemetry, no bloat."
+open_source = true
+homepage = "https://helium.computer/"
+winget = "ImputNet.Helium"
+
+[[app]]
+id = "firefox"
+name = "Firefox"
+category = "Browsers"
+description = "Mozilla's independent browser, with strong privacy defaults and full extension support."
+open_source = true
+homepage = "https://www.mozilla.org/firefox/"
+winget = "Mozilla.Firefox"
+
+[[app]]
+id = "zen"
+name = "Zen Browser"
+category = "Browsers"
+description = "Firefox-based browser with vertical tabs, workspaces and split view, built for focus."
+open_source = true
+homepage = "https://zen-browser.app/"
+winget = "Zen-Team.Zen-Browser"
+
+[[app]]
+id = "librewolf"
+name = "LibreWolf"
+category = "Browsers"
+description = "Hardened Firefox: telemetry removed, uBlock Origin included, privacy settings on by default."
+open_source = true
+homepage = "https://librewolf.net/"
+winget = "LibreWolf.LibreWolf"
+
+[[app]]
+id = "floorp"
+name = "Floorp"
+category = "Browsers"
+description = "Customisable Firefox-based browser with a sidebar, workspaces and vertical tabs."
+open_source = true
+homepage = "https://floorp.app/"
+winget = "Ablaze.Floorp"
+
+[[app]]
+id = "waterfox"
+name = "Waterfox"
+category = "Browsers"
+description = "Privacy-focused Firefox fork without telemetry."
+open_source = true
+homepage = "https://www.waterfox.net/"
+winget = "Waterfox.Waterfox"
+
+[[app]]
+id = "mullvad-browser"
+name = "Mullvad Browser"
+category = "Browsers"
+description = "The Tor Browser's anti-fingerprinting, without the Tor network; made with the Tor Project."
+open_source = true
+homepage = "https://mullvad.net/browser"
+winget = "MullvadVPN.MullvadBrowser"
+
+[[app]]
+id = "tor-browser"
+name = "Tor Browser"
+category = "Browsers"
+description = "Browses through the Tor network for strong anonymity. Slower than a normal browser by design."
+open_source = true
+homepage = "https://www.torproject.org/"
+winget = "TorProject.TorBrowser"
+
+[[app]]
+id = "vivaldi"
+name = "Vivaldi"
+category = "Browsers"
+description = "Feature-packed Chromium browser: tab stacking, built-in mail, notes and heavy customisation."
+open_source = false
+homepage = "https://vivaldi.com/"
+winget = "Vivaldi.Vivaldi"
+
+[[app]]
+id = "opera"
+name = "Opera"
+category = "Browsers"
+description = "Chromium browser with a built-in ad blocker, free VPN and sidebar messengers."
+open_source = false
+homepage = "https://www.opera.com/"
+winget = "Opera.Opera"
+
+[[app]]
+id = "opera-gx"
+name = "Opera GX"
+category = "Browsers"
+description = "Opera's gaming browser, with RAM, CPU and network limiters and Twitch/Discord in the sidebar."
+open_source = false
+homepage = "https://www.opera.com/gx"
+winget = "Opera.OperaGX"
+
+[[app]]
+id = "chrome"
+name = "Google Chrome"
+category = "Browsers"
+description = "Google's browser."
+open_source = false
+homepage = "https://www.google.com/chrome/"
+winget = "Google.Chrome"
+
+[[app]]
+id = "ungoogled-chromium"
+name = "ungoogled-chromium"
+category = "Browsers"
+description = "Chromium with every Google service and background request stripped out. No auto-updates."
+open_source = true
+homepage = "https://github.com/ungoogled-software/ungoogled-chromium"
+winget = "eloston.ungoogled-chromium"
+
+[[app]]
+id = "thorium"
+name = "Thorium (AVX2)"
+category = "Browsers"
+description = "Chromium compiled with compiler optimisations for modern CPUs: among the fastest Chromium builds in benchmarks."
+open_source = true
+homepage = "https://thorium.rocks/"
+winget = "Alex313031.Thorium.AVX2"
+note = "Needs a CPU with AVX2 (Intel 2013+, AMD 2015+). Updates are less frequent than Chrome's."
+
+[[app]]
+id = "cromite"
+name = "Cromite"
+category = "Browsers"
+description = "Bromite's successor: Chromium with ad blocking and anti-fingerprinting built in."
+open_source = true
+homepage = "https://github.com/uazo/cromite"
+winget = "uazo.cromite"
+
+[[app]]
+id = "discord"
+name = "Discord"
+category = "Social"
+description = "The official Discord app (Vesktop above is the lighter alternative)."
+open_source = false
+homepage = "https://discord.com/"
+winget = "Discord.Discord"
+
+[[app]]
+id = "telegram"
+name = "Telegram"
+category = "Social"
+description = "Fast cloud-synced messaging."
+open_source = true
+homepage = "https://desktop.telegram.org/"
+winget = "Telegram.TelegramDesktop"
+
+[[app]]
+id = "signal"
+name = "Signal"
+category = "Social"
+description = "End-to-end encrypted messaging, linked to your phone."
+open_source = true
+homepage = "https://signal.org/"
+winget = "OpenWhisperSystems.Signal"
+
+[[app]]
+id = "ollama"
+name = "Ollama"
+category = "AI"
+description = "Runs open AI models locally from the command line, with an API for other apps."
+open_source = true
+homepage = "https://ollama.com/"
+winget = "Ollama.Ollama"
+
+[[app]]
+id = "lm-studio"
+name = "LM Studio"
+category = "AI"
+description = "Download and chat with local AI models in a desktop app."
+open_source = false
+homepage = "https://lmstudio.ai/"
+winget = "ElementLabs.LMStudio"
+
+[[app]]
+id = "spotify"
+name = "Spotify"
+category = "Media"
+description = "Music streaming."
+open_source = false
+homepage = "https://www.spotify.com/"
+winget = "Spotify.Spotify"
+
+[[app]]
+id = "mpv-net"
+name = "mpv.net"
+category = "Media"
+description = "The mpv player with a Windows-friendly menu and settings: tiny, fast, plays everything."
+open_source = true
+homepage = "https://github.com/mpvnet-player/mpv.net"
+winget = "mpv.net"
+
+[[app]]
+id = "mpc-hc"
+name = "MPC-HC"
+category = "Media"
+description = "Classic, very light video player (clsid2's maintained build)."
+open_source = true
+homepage = "https://github.com/clsid2/mpc-hc"
+winget = "clsid2.mpc-hc"
+
+[[app]]
+id = "foobar2000"
+name = "foobar2000"
+category = "Media"
+description = "Light, endlessly configurable music player."
+open_source = false
+homepage = "https://www.foobar2000.org/"
+winget = "PeterPawlowski.foobar2000"
+
+[[app]]
+id = "epic-games"
+name = "Epic Games Launcher"
+category = "Gaming"
+description = "Epic's store, with weekly free games."
+open_source = false
+homepage = "https://store.epicgames.com/"
+winget = "EpicGames.EpicGamesLauncher"
+
+[[app]]
+id = "gog-galaxy"
+name = "GOG GALAXY"
+category = "Gaming"
+description = "GOG's DRM-free store and launcher."
+open_source = false
+homepage = "https://www.gog.com/galaxy"
+winget = "GOG.Galaxy"
+
+[[app]]
+id = "ea-app"
+name = "EA app"
+category = "Gaming"
+description = "Electronic Arts' launcher."
+open_source = false
+homepage = "https://www.ea.com/ea-app"
+winget = "ElectronicArts.EADesktop"
+
+[[app]]
+id = "ubisoft-connect"
+name = "Ubisoft Connect"
+category = "Gaming"
+description = "Ubisoft's launcher."
+open_source = false
+homepage = "https://www.ubisoft.com/ubisoft-connect"
+winget = "Ubisoft.Connect"
+
+[[app]]
+id = "battle-net"
+name = "Battle.net"
+category = "Gaming"
+description = "Blizzard's launcher."
+open_source = false
+homepage = "https://www.blizzard.com/apps/battle.net/desktop"
+winget = "Blizzard.BattleNet"
+
+[[app]]
+id = "prism-launcher"
+name = "Prism Launcher"
+category = "Gaming"
+description = "Minecraft launcher for many separate instances and modpacks."
+open_source = true
+homepage = "https://prismlauncher.org/"
+winget = "PrismLauncher.PrismLauncher"
+
+[[app]]
+id = "minecraft"
+name = "Minecraft Launcher"
+category = "Gaming"
+description = "The official Minecraft launcher."
+open_source = false
+homepage = "https://www.minecraft.net/"
+winget = "Mojang.MinecraftLauncher"
+
+[[app]]
+id = "retroarch"
+name = "RetroArch"
+category = "Gaming"
+description = "Front end for emulators of nearly every classic console."
+open_source = true
+homepage = "https://www.retroarch.com/"
+winget = "Libretro.RetroArch"
+
+[[app]]
+id = "moonlight"
+name = "Moonlight"
+category = "Gaming"
+description = "Streams games from your gaming PC to another device with very low latency."
+open_source = true
+homepage = "https://moonlight-stream.org/"
+winget = "MoonlightGameStreamingProject.Moonlight"
+
+[[app]]
+id = "sunshine"
+name = "Sunshine"
+category = "Gaming"
+description = "The host for Moonlight: streams this PC's games to your other devices."
+open_source = true
+homepage = "https://app.lizardbyte.dev/Sunshine/"
+winget = "LizardByte.Sunshine"
+
+[[app]]
+id = "parsec"
+name = "Parsec"
+category = "Gaming"
+description = "Low-latency remote desktop and game streaming."
+open_source = false
+homepage = "https://parsec.app/"
+winget = "Parsec.Parsec"
+
+[[app]]
+id = "geforce-now"
+name = "GeForce NOW"
+category = "Gaming"
+description = "NVIDIA's cloud gaming."
+open_source = false
+homepage = "https://www.nvidia.com/geforce-now/"
+winget = "Nvidia.GeForceNow"
+
+[[app]]
+id = "mullvad-vpn"
+name = "Mullvad VPN"
+category = "Privacy"
+description = "Anonymous, no-account VPN."
+open_source = true
+homepage = "https://mullvad.net/"
+winget = "MullvadVPN.MullvadVPN"
+
+[[app]]
+id = "wireguard"
+name = "WireGuard"
+category = "Privacy"
+description = "The official WireGuard VPN client."
+open_source = true
+homepage = "https://www.wireguard.com/"
+winget = "WireGuard.WireGuard"
+
+[[app]]
+id = "tailscale"
+name = "Tailscale"
+category = "Privacy"
+description = "Private network between your own devices, built on WireGuard."
+open_source = true
+homepage = "https://tailscale.com/"
+winget = "Tailscale.Tailscale"
+
+[[app]]
+id = "msi-afterburner"
+name = "MSI Afterburner"
+category = "Hardware"
+description = "GPU overclocking, fan curves and the classic in-game FPS overlay (with RivaTuner)."
+open_source = false
+homepage = "https://www.msi.com/Landing/afterburner"
+winget = "Guru3D.Afterburner"
+
+[[app]]
+id = "hwinfo"
+name = "HWiNFO"
+category = "Hardware"
+description = "Detailed hardware information and every sensor your PC has."
+open_source = false
+homepage = "https://www.hwinfo.com/"
+winget = "REALiX.HWiNFO"
+
+[[app]]
+id = "cpu-z"
+name = "CPU-Z"
+category = "Hardware"
+description = "CPU, memory and motherboard details."
+open_source = false
+homepage = "https://www.cpuid.com/softwares/cpu-z.html"
+winget = "CPUID.CPU-Z"
+
+[[app]]
+id = "gpu-z"
+name = "GPU-Z"
+category = "Hardware"
+description = "Graphics card details and sensors."
+open_source = false
+homepage = "https://www.techpowerup.com/gpuz/"
+winget = "TechPowerUp.GPU-Z"
+
+[[app]]
+id = "fan-control"
+name = "FanControl"
+category = "Hardware"
+description = "Fan curves for every fan in the PC, tied to any temperature sensor."
+open_source = false
+homepage = "https://getfancontrol.com/"
+winget = "Rem0o.FanControl"
+
+[[app]]
+id = "nvcleanstall"
+name = "NVCleanstall"
+category = "Hardware"
+description = "Installs NVIDIA drivers with only the parts you pick: no telemetry or GeForce Experience."
+open_source = false
+homepage = "https://www.techpowerup.com/nvcleanstall/"
+winget = "TechPowerUp.NVCleanstall"
+
+[[app]]
+id = "ddu"
+name = "Display Driver Uninstaller"
+category = "Hardware"
+description = "Fully removes GPU drivers before a clean reinstall (run it in Safe Mode)."
+open_source = true
+homepage = "https://www.wagnardsoft.com/"
+winget = "Wagnardsoft.DisplayDriverUninstaller"
+
+[[app]]
+id = "wiztree"
+name = "WizTree"
+category = "Hardware"
+description = "Very fast disk space viewer that reads the MFT."
+open_source = false
+homepage = "https://diskanalyzer.com/"
+winget = "AntibodySoftware.WizTree"
+
+[[app]]
+id = "libreoffice"
+name = "LibreOffice"
+category = "Office"
+description = "Full office suite: documents, spreadsheets and slides, opening Microsoft Office files."
+open_source = true
+homepage = "https://www.libreoffice.org/"
+winget = "TheDocumentFoundation.LibreOffice"
+
+[[app]]
+id = "obsidian"
+name = "Obsidian"
+category = "Office"
+description = "Notes in plain Markdown files, with links between them."
+open_source = false
+homepage = "https://obsidian.md/"
+winget = "Obsidian.Obsidian"
+
+[[app]]
+id = "thunderbird"
+name = "Thunderbird"
+category = "Office"
+description = "Mozilla's email and calendar app."
+open_source = true
+homepage = "https://www.thunderbird.net/"
+winget = "Mozilla.Thunderbird"
+
+[[app]]
+id = "sumatrapdf"
+name = "SumatraPDF"
+category = "Office"
+description = "Tiny, instant PDF, ePub and comic reader."
+open_source = true
+homepage = "https://www.sumatrapdfreader.org/"
+winget = "SumatraPDF.SumatraPDF"
+
+[[app]]
+id = "krita"
+name = "Krita"
+category = "Creative"
+description = "Painting and illustration app."
+open_source = true
+homepage = "https://krita.org/"
+winget = "KDE.Krita"
+
+[[app]]
+id = "gimp"
+name = "GIMP"
+category = "Creative"
+description = "Photo editing and image manipulation."
+open_source = true
+homepage = "https://www.gimp.org/"
+winget = "GIMP.GIMP.3"
+
+[[app]]
+id = "inkscape"
+name = "Inkscape"
+category = "Creative"
+description = "Vector graphics editor (SVG)."
+open_source = true
+homepage = "https://inkscape.org/"
+winget = "Inkscape.Inkscape"
+
+[[app]]
+id = "paint-net"
+name = "Paint.NET"
+category = "Creative"
+description = "Simple, quick image editor with layers and effects."
+open_source = false
+homepage = "https://www.getpaint.net/"
+winget = "dotPDN.PaintDotNet"
+
+[[app]]
+id = "imageglass"
+name = "ImageGlass"
+category = "Creative"
+description = "Fast, light image viewer that opens almost any format."
+open_source = true
+homepage = "https://imageglass.org/"
+winget = "DuongDieuPhap.ImageGlass"
+
+[[app]]
+id = "powershell"
+name = "PowerShell 7"
+category = "Dev"
+description = "The current cross-platform PowerShell, beside Windows PowerShell 5.1."
+open_source = true
+homepage = "https://github.com/PowerShell/PowerShell"
+winget = "Microsoft.PowerShell"
+
+[[app]]
+id = "zed"
+name = "Zed"
+category = "Dev"
+description = "Very fast code editor written in Rust, with collaboration and AI built in."
+open_source = true
+homepage = "https://zed.dev/"
+winget = "ZedIndustries.Zed"
+
+[[app]]
+id = "neovim"
+name = "Neovim"
+category = "Dev"
+description = "Extensible Vim-based text editor."
+open_source = true
+homepage = "https://neovim.io/"
+winget = "Neovim.Neovim"
+
+[[app]]
+id = "docker-desktop"
+name = "Docker Desktop"
+category = "Dev"
+description = "Containers on Windows (uses WSL 2)."
+open_source = false
+homepage = "https://www.docker.com/products/docker-desktop/"
+winget = "Docker.DockerDesktop"
+
+[[app]]
+id = "jetbrains-toolbox"
+name = "JetBrains Toolbox"
+category = "Dev"
+description = "Installs and updates JetBrains IDEs (RustRover, IntelliJ, PyCharm…)."
+open_source = false
+homepage = "https://www.jetbrains.com/toolbox-app/"
+winget = "JetBrains.Toolbox"
+
+[[app]]
+id = "winscp"
+name = "WinSCP"
+category = "Dev"
+description = "SFTP, SCP and FTP client."
+open_source = true
+homepage = "https://winscp.net/"
+winget = "WinSCP.WinSCP"
+
+[[app]]
+id = "putty"
+name = "PuTTY"
+category = "Dev"
+description = "SSH and serial terminal."
+open_source = true
+homepage = "https://www.chiark.greenend.org.uk/~sgtatham/putty/"
+winget = "PuTTY.PuTTY"
+
+[[app]]
+id = "wireshark"
+name = "Wireshark"
+category = "Dev"
+description = "Network packet analyser."
+open_source = true
+homepage = "https://www.wireshark.org/"
+winget = "WiresharkFoundation.Wireshark"
+
+[[app]]
+id = "nanazip"
+name = "NanaZip"
+category = "Utilities"
+description = "7-Zip fork that fits Windows 11's right-click menu."
+open_source = true
+homepage = "https://github.com/M2Team/NanaZip"
+winget = "M2Team.NanaZip"
+
+[[app]]
+id = "bcuninstaller"
+name = "Bulk Crap Uninstaller"
+category = "Utilities"
+description = "Removes many apps at once, including leftovers."
+open_source = true
+homepage = "https://www.bcuninstaller.com/"
+winget = "Klocman.BulkCrapUninstaller"
+
+[[app]]
+id = "shutup10"
+name = "O&O ShutUp10++"
+category = "Utilities"
+description = "Privacy settings switchboard for Windows 10 and 11."
+open_source = false
+homepage = "https://www.oo-software.com/en/shutup10"
+winget = "OO-Software.ShutUp10"
+
+[[app]]
+id = "process-lasso"
+name = "Process Lasso"
+category = "Utilities"
+description = "Keeps the PC responsive under load with automatic process priority and CPU affinity rules."
+open_source = false
+homepage = "https://bitsum.com/"
+winget = "BitSum.ProcessLasso"
+
+[[app]]
+id = "process-explorer"
+name = "Process Explorer"
+category = "Utilities"
+description = "Sysinternals' Task Manager on steroids."
+open_source = false
+homepage = "https://learn.microsoft.com/sysinternals/downloads/process-explorer"
+winget = "Microsoft.Sysinternals.ProcessExplorer"
+
+[[app]]
+id = "autoruns"
+name = "Autoruns"
+category = "Utilities"
+description = "Sysinternals: every program that starts with Windows, in one place."
+open_source = false
+homepage = "https://learn.microsoft.com/sysinternals/downloads/autoruns"
+winget = "Microsoft.Sysinternals.Autoruns"
+
+[[app]]
+id = "eartrumpet"
+name = "EarTrumpet"
+category = "Utilities"
+description = "Per-app volume control in the taskbar."
+open_source = true
+homepage = "https://eartrumpet.app/"
+winget = "File-New-Project.EarTrumpet"
+
+[[app]]
+id = "localsend"
+name = "LocalSend"
+category = "Utilities"
+description = "AirDrop-style file sharing to phones and PCs on your network."
+open_source = true
+homepage = "https://localsend.org/"
+winget = "LocalSend.LocalSend"
+
+[[app]]
+id = "windhawk"
+name = "Windhawk"
+category = "Utilities"
+description = "Mods for Windows itself: taskbar, Start menu and Explorer tweaks."
+open_source = false
+homepage = "https://windhawk.net/"
+winget = "RamenSoftware.Windhawk"

@@ -1,0 +1,1446 @@
+# MotionTool tweaks. Built into the exe.
+#
+# Each tweak is a set of steps; each step is one of:
+#   reg = 'HKLM\key'  name = "Value"  dword = 0 | sz = "text" | delete = true
+#   service = "Name"  start = "automatic" | "automatic_delayed" | "manual" | "disabled"
+#   task = '\Microsoft\Windows\Folder\Task'  enabled = false
+#   hibernate = false
+#   power = "subgroup-guid/setting-guid"  value = 0    (active power plan, plugged in and battery)
+#   bcd = "name"  bcd_value = "yes" | delete = true     (boot option on the current entry)
+#   feature = "DISM-name"  enabled = true                (Windows optional feature)
+#
+# A reg path may contain {interface} (each network interface with an address)
+# or {gpu} (each display adapter): the step then applies to every match.
+# choice = "x": tweaks sharing a choice are alternatives (only one at a time).
+# [[preset]]: a named selection; choosing one only ticks its tweaks.
+#
+# Every step is recorded in History before it's made, so every tweak can be
+# undone. Steps for services or tasks that don't exist on a PC are skipped.
+# risk: safe | moderate | advanced. evidence (does it actually help?):
+# solid | mixed | weak. applies: now | explorer | sign_out | restart.
+# min_build: 22000 = Windows 11.
+
+# ======================================================================= Essential
+
+[[tweak]]
+id = "telemetry"
+name = "Turn down telemetry"
+group = "essential"
+category = "Privacy"
+description = "Sets diagnostic data to the minimum Windows allows, stops the Connected User Experiences service (DiagTrack) and turns off the compatibility and customer experience data collection tasks."
+risk = "safe"
+note = "Windows Home and Pro treat the minimum as 'Required' diagnostic data; only Enterprise and Education can turn it off completely. Windows Update and Defender aren't affected."
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection'
+name = "AllowTelemetry"
+dword = 0
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection'
+name = "DoNotShowFeedbackNotifications"
+dword = 1
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\Siuf\Rules'
+name = "NumberOfSIUFInPeriod"
+dword = 0
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\Windows\CurrentVersion\Privacy'
+name = "TailoredExperiencesWithDiagnosticDataEnabled"
+dword = 0
+[[tweak.step]]
+service = "DiagTrack"
+start = "disabled"
+[[tweak.step]]
+task = '\Microsoft\Windows\Application Experience\Microsoft Compatibility Appraiser'
+enabled = false
+[[tweak.step]]
+task = '\Microsoft\Windows\Application Experience\ProgramDataUpdater'
+enabled = false
+[[tweak.step]]
+task = '\Microsoft\Windows\Autochk\Proxy'
+enabled = false
+[[tweak.step]]
+task = '\Microsoft\Windows\Customer Experience Improvement Program\Consolidator'
+enabled = false
+[[tweak.step]]
+task = '\Microsoft\Windows\Customer Experience Improvement Program\UsbCeip'
+enabled = false
+[[tweak.step]]
+task = '\Microsoft\Windows\Feedback\Siuf\DmClient'
+enabled = false
+[[tweak.step]]
+task = '\Microsoft\Windows\Feedback\Siuf\DmClientOnScenarioDownload'
+enabled = false
+
+[[tweak]]
+id = "activity-history"
+name = "Turn off Activity History"
+group = "essential"
+category = "Privacy"
+description = "Stops Windows keeping and uploading a timeline of the apps, files and sites you've used."
+risk = "safe"
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\Microsoft\Windows\System'
+name = "EnableActivityFeed"
+dword = 0
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\Microsoft\Windows\System'
+name = "PublishUserActivities"
+dword = 0
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\Microsoft\Windows\System'
+name = "UploadUserActivities"
+dword = 0
+
+[[tweak]]
+id = "ads-suggestions"
+name = "Turn off ads, tips and suggestions"
+group = "essential"
+category = "Privacy"
+description = "Removes suggested apps in Start, 'tips' notifications, lock screen fun facts, ads in File Explorer and Settings, silently installed promoted apps, and the advertising ID apps use to track you."
+risk = "safe"
+applies = "explorer"
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo'
+name = "Enabled"
+dword = 0
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager'
+name = "ContentDeliveryAllowed"
+dword = 0
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager'
+name = "OemPreInstalledAppsEnabled"
+dword = 0
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager'
+name = "PreInstalledAppsEnabled"
+dword = 0
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager'
+name = "SilentInstalledAppsEnabled"
+dword = 0
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager'
+name = "SystemPaneSuggestionsEnabled"
+dword = 0
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager'
+name = "SoftLandingEnabled"
+dword = 0
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager'
+name = "RotatingLockScreenOverlayEnabled"
+dword = 0
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager'
+name = "SubscribedContent-338387Enabled"
+dword = 0
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager'
+name = "SubscribedContent-338388Enabled"
+dword = 0
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager'
+name = "SubscribedContent-338389Enabled"
+dword = 0
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager'
+name = "SubscribedContent-353694Enabled"
+dword = 0
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager'
+name = "SubscribedContent-353696Enabled"
+dword = 0
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\Windows\CurrentVersion\UserProfileEngagement'
+name = "ScoobeSystemSettingEnabled"
+dword = 0
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
+name = "ShowSyncProviderNotifications"
+dword = 0
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
+name = "Start_IrisRecommendations"
+dword = 0
+
+[[tweak]]
+id = "bing-search"
+name = "Turn off web results in Start search"
+group = "essential"
+category = "Privacy"
+description = "Start menu search only searches your PC and apps, instead of also sending what you type to Bing and showing web results."
+risk = "safe"
+applies = "explorer"
+[[tweak.step]]
+reg = 'HKCU\Software\Policies\Microsoft\Windows\Explorer'
+name = "DisableSearchBoxSuggestions"
+dword = 1
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\Windows\CurrentVersion\Search'
+name = "BingSearchEnabled"
+dword = 0
+
+[[tweak]]
+id = "copilot-recall"
+name = "Turn off Copilot and Recall"
+group = "essential"
+category = "Privacy"
+description = "Turns off the Copilot taskbar button and sidebar, Recall's screen snapshots and Click to Do."
+risk = "safe"
+min_build = 22000
+applies = "explorer"
+note = "The newer Copilot app is an ordinary app: uninstall it if you don't want it. Recall only exists on Copilot+ PCs."
+[[tweak.step]]
+reg = 'HKCU\Software\Policies\Microsoft\Windows\WindowsCopilot'
+name = "TurnOffWindowsCopilot"
+dword = 1
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsCopilot'
+name = "TurnOffWindowsCopilot"
+dword = 1
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
+name = "ShowCopilotButton"
+dword = 0
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI'
+name = "DisableAIDataAnalysis"
+dword = 1
+[[tweak.step]]
+reg = 'HKCU\Software\Policies\Microsoft\Windows\WindowsAI'
+name = "DisableAIDataAnalysis"
+dword = 1
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI'
+name = "AllowRecallEnablement"
+dword = 0
+[[tweak.step]]
+reg = 'HKCU\Software\Policies\Microsoft\Windows\WindowsAI'
+name = "DisableClickToDo"
+dword = 1
+
+[[tweak]]
+id = "delivery-optimization"
+name = "Don't share updates with other PCs"
+group = "essential"
+category = "Network"
+description = "Windows Update downloads straight from Microsoft and stops uploading pieces of updates to other PCs on your network and the internet, which uses your upload bandwidth."
+risk = "safe"
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization'
+name = "DODownloadMode"
+dword = 0
+
+[[tweak]]
+id = "location"
+name = "Turn off location"
+group = "essential"
+category = "Privacy"
+description = "Stops Windows and apps using your location."
+risk = "moderate"
+note = "Weather, Maps, time zone auto-detection and Find My Device stop working until you turn it back on."
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\Microsoft\Windows\LocationAndSensors'
+name = "DisableLocation"
+dword = 1
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location'
+name = "Value"
+sz = "Deny"
+
+[[tweak]]
+id = "error-reporting"
+name = "Turn off Windows Error Reporting"
+group = "essential"
+category = "Privacy"
+description = "Stops crash and hang reports (which can include parts of memory) being sent to Microsoft."
+risk = "moderate"
+note = "App makers who use Microsoft's crash reports won't see your crashes, and Windows can't offer fixes for them."
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting'
+name = "Disabled"
+dword = 1
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Microsoft\Windows\Windows Error Reporting'
+name = "Disabled"
+dword = 1
+[[tweak.step]]
+task = '\Microsoft\Windows\Windows Error Reporting\QueueReporting'
+enabled = false
+
+[[tweak]]
+id = "dev-telemetry"
+name = "Opt out of PowerShell and .NET telemetry"
+group = "essential"
+category = "Privacy"
+description = "Sets the documented opt-out variables so PowerShell 7 and the .NET SDK stop sending usage data."
+risk = "safe"
+applies = "sign_out"
+[[tweak.step]]
+reg = 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment'
+name = "POWERSHELL_TELEMETRY_OPTOUT"
+sz = "1"
+[[tweak.step]]
+reg = 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment'
+name = "DOTNET_CLI_TELEMETRY_OPTOUT"
+sz = "1"
+
+[[tweak]]
+id = "edge-quiet"
+name = "Quieten Microsoft Edge"
+group = "essential"
+category = "Apps"
+description = "Turns off Edge's sidebar, shopping assistant, Rewards, recommendations, personalisation reporting, feedback prompts, and running in the background after you close it."
+risk = "moderate"
+note = "These are policies, so Edge will say it's 'managed by your organisation'. That's expected."
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\Microsoft\Edge'
+name = "HubsSidebarEnabled"
+dword = 0
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\Microsoft\Edge'
+name = "EdgeShoppingAssistantEnabled"
+dword = 0
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\Microsoft\Edge'
+name = "ShowMicrosoftRewards"
+dword = 0
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\Microsoft\Edge'
+name = "ShowRecommendationsEnabled"
+dword = 0
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\Microsoft\Edge'
+name = "PersonalizationReportingEnabled"
+dword = 0
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\Microsoft\Edge'
+name = "UserFeedbackAllowed"
+dword = 0
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\Microsoft\Edge'
+name = "BackgroundModeEnabled"
+dword = 0
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\Microsoft\Edge'
+name = "StartupBoostEnabled"
+dword = 0
+
+[[tweak]]
+id = "services-manual"
+name = "Set rarely used services to Manual"
+group = "essential"
+category = "Services"
+description = "Distributed Link Tracking, Downloaded Maps Manager, Edge Update and WAP Push start only when something needs them, instead of at every boot."
+risk = "safe"
+evidence = "weak"
+note = "Manual isn't Disabled: Windows still starts them when needed. Expect a slightly lighter boot, not a faster PC."
+[[tweak.step]]
+service = "TrkWks"
+start = "manual"
+[[tweak.step]]
+service = "MapsBroker"
+start = "manual"
+[[tweak.step]]
+service = "edgeupdate"
+start = "manual"
+[[tweak.step]]
+service = "dmwappushservice"
+start = "manual"
+
+# ======================================================================= Advanced
+
+[[tweak]]
+id = "memory-integrity"
+name = "Turn off Memory Integrity (HVCI)"
+group = "advanced"
+category = "Performance"
+description = "Turns off Core Isolation's Memory Integrity, which uses virtualisation to stop malicious drivers loading. Microsoft itself suggests it as an option for gaming, where it can cost a few percent of frame rate."
+risk = "advanced"
+reduces_security = true
+evidence = "mixed"
+applies = "restart"
+note = "Makes the PC easier to attack with a malicious driver. The gain depends on your CPU (biggest on older ones) and is often within noise. If your organisation or firmware enforces it, the change won't stick."
+[[tweak.step]]
+reg = 'HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity'
+name = "Enabled"
+dword = 0
+
+[[tweak]]
+id = "sysmain"
+name = "Turn off SysMain (Superfetch)"
+group = "advanced"
+category = "Performance"
+description = "Stops Windows preloading apps you often use into spare memory."
+risk = "moderate"
+evidence = "weak"
+note = "On an SSD the benefit of turning it off is usually nothing measurable, and apps may open a little slower. Mainly useful if it's thrashing a hard drive."
+[[tweak.step]]
+service = "SysMain"
+start = "disabled"
+
+[[tweak]]
+id = "search-indexing"
+name = "Turn off search indexing"
+group = "advanced"
+category = "Performance"
+description = "Stops Windows Search building its index of your files in the background."
+risk = "advanced"
+evidence = "weak"
+note = "Start and File Explorer content search get much slower, and Outlook search can stop working. Everything (in Apps) is a fast alternative for finding files by name."
+[[tweak.step]]
+service = "WSearch"
+start = "disabled"
+
+[[tweak]]
+id = "background-apps"
+name = "Stop Store apps running in the background"
+group = "advanced"
+category = "Performance"
+description = "Microsoft Store apps can't run when they aren't open. Ordinary desktop apps (Steam, Discord…) aren't affected."
+risk = "moderate"
+evidence = "mixed"
+note = "Store apps like Phone Link, WhatsApp and Mail stop sending notifications while closed."
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy'
+name = "LetAppsRunInBackground"
+dword = 2
+
+[[tweak]]
+id = "prefer-ipv4"
+name = "Prefer IPv4 over IPv6"
+group = "advanced"
+category = "Network"
+description = "Keeps IPv6 working but makes Windows try IPv4 first. Microsoft's supported alternative to switching IPv6 off."
+risk = "advanced"
+evidence = "weak"
+applies = "restart"
+note = "Only worth it if a specific game or network misbehaves over IPv6. Don't switch IPv6 off completely: parts of Windows rely on it."
+choice = "ipv6"
+[[tweak.step]]
+reg = 'HKLM\SYSTEM\CurrentControlSet\Services\Tcpip6\Parameters'
+name = "DisabledComponents"
+dword = 32
+
+# ======================================================================= Preferences
+
+[[tweak]]
+id = "dark-mode"
+name = "Dark mode"
+group = "preferences"
+category = "Look"
+description = "Dark theme for Windows and for apps that follow it."
+risk = "safe"
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
+name = "AppsUseLightTheme"
+dword = 0
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
+name = "SystemUsesLightTheme"
+dword = 0
+
+[[tweak]]
+id = "file-extensions"
+name = "Show file extensions"
+group = "preferences"
+category = "File Explorer"
+description = "Shows .exe, .pdf and so on after file names, which also makes disguised files like 'invoice.pdf.exe' obvious."
+risk = "safe"
+applies = "explorer"
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
+name = "HideFileExt"
+dword = 0
+
+[[tweak]]
+id = "hidden-files"
+name = "Show hidden files"
+group = "preferences"
+category = "File Explorer"
+description = "Shows hidden files and folders, like AppData, in File Explorer (protected system files stay hidden)."
+risk = "safe"
+applies = "explorer"
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
+name = "Hidden"
+dword = 1
+
+[[tweak]]
+id = "open-this-pc"
+name = "Open File Explorer to This PC"
+group = "preferences"
+category = "File Explorer"
+description = "File Explorer opens on This PC (your drives) instead of Home."
+risk = "safe"
+applies = "explorer"
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
+name = "LaunchTo"
+dword = 1
+
+[[tweak]]
+id = "classic-context-menu"
+name = "Classic right-click menu"
+group = "preferences"
+category = "File Explorer"
+description = "Brings back the full Windows 10 right-click menu, without 'Show more options'."
+risk = "safe"
+min_build = 22000
+applies = "explorer"
+[[tweak.step]]
+reg = 'HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32'
+name = ""
+sz = ""
+
+[[tweak]]
+id = "taskbar-left"
+name = "Taskbar icons on the left"
+group = "preferences"
+category = "Taskbar"
+description = "Lines the taskbar up on the left, like Windows 10, instead of centred."
+risk = "safe"
+min_build = 22000
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
+name = "TaskbarAl"
+dword = 0
+
+[[tweak]]
+id = "hide-task-view"
+name = "Hide the Task View button"
+group = "preferences"
+category = "Taskbar"
+description = "Removes the Task View button from the taskbar (Win+Tab still works)."
+risk = "safe"
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
+name = "ShowTaskViewButton"
+dword = 0
+
+[[tweak]]
+id = "search-icon"
+name = "Search as an icon"
+group = "preferences"
+category = "Taskbar"
+description = "Shrinks the taskbar search box to a single icon."
+risk = "safe"
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\Windows\CurrentVersion\Search'
+name = "SearchboxTaskbarMode"
+dword = 1
+
+[[tweak]]
+id = "hide-widgets"
+name = "Turn off Widgets"
+group = "preferences"
+category = "Taskbar"
+description = "Removes the Widgets (news and weather) button and board."
+risk = "safe"
+min_build = 22000
+applies = "explorer"
+note = "Uses the policy setting, because Windows blocks apps from changing the normal Widgets switch."
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\Microsoft\Dsh'
+name = "AllowNewsAndInterests"
+dword = 0
+
+[[tweak]]
+id = "end-task"
+name = "End task from the taskbar"
+group = "preferences"
+category = "Taskbar"
+description = "Adds 'End task' to taskbar right-click menus, to close a frozen app without Task Manager."
+risk = "safe"
+min_build = 22631
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings'
+name = "TaskbarEndTask"
+dword = 1
+
+[[tweak]]
+id = "clock-seconds"
+name = "Seconds in the taskbar clock"
+group = "preferences"
+category = "Taskbar"
+description = "Shows seconds in the taskbar clock."
+risk = "safe"
+min_build = 22621
+applies = "explorer"
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
+name = "ShowSecondsInSystemClock"
+dword = 1
+
+[[tweak]]
+id = "mouse-acceleration"
+name = "Turn off mouse acceleration"
+group = "preferences"
+category = "Input"
+description = "Turns off 'Enhance pointer precision', so the pointer moves the same distance for the same hand movement, however fast you move."
+risk = "safe"
+applies = "sign_out"
+[[tweak.step]]
+reg = 'HKCU\Control Panel\Mouse'
+name = "MouseSpeed"
+sz = "0"
+[[tweak.step]]
+reg = 'HKCU\Control Panel\Mouse'
+name = "MouseThreshold1"
+sz = "0"
+[[tweak.step]]
+reg = 'HKCU\Control Panel\Mouse'
+name = "MouseThreshold2"
+sz = "0"
+
+[[tweak]]
+id = "sticky-keys"
+name = "Turn off the Sticky Keys shortcut"
+group = "preferences"
+category = "Input"
+description = "Pressing Shift five times (easy to do in games) no longer pops up Sticky Keys."
+risk = "safe"
+applies = "sign_out"
+[[tweak.step]]
+reg = 'HKCU\Control Panel\Accessibility\StickyKeys'
+name = "Flags"
+sz = "506"
+
+[[tweak]]
+id = "numlock"
+name = "Num Lock on at startup"
+group = "preferences"
+category = "Input"
+description = "Num Lock is on at the sign-in screen and after you sign in."
+risk = "safe"
+applies = "restart"
+[[tweak.step]]
+reg = 'HKU\.DEFAULT\Control Panel\Keyboard'
+name = "InitialKeyboardIndicators"
+sz = "2"
+[[tweak.step]]
+reg = 'HKCU\Control Panel\Keyboard'
+name = "InitialKeyboardIndicators"
+sz = "2"
+
+[[tweak]]
+id = "detailed-bsod"
+name = "Detailed blue screens"
+group = "preferences"
+category = "System"
+description = "Blue screens show the technical stop details, which makes crashes much easier to look up."
+risk = "safe"
+applies = "restart"
+[[tweak.step]]
+reg = 'HKLM\SYSTEM\CurrentControlSet\Control\CrashControl'
+name = "DisplayParameters"
+dword = 1
+
+[[tweak]]
+id = "verbose-status"
+name = "Detailed startup and shutdown messages"
+group = "preferences"
+category = "System"
+description = "Startup, shutdown and sign-in screens say what Windows is doing, instead of just 'Please wait', which helps when one hangs."
+risk = "safe"
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'
+name = "VerboseStatus"
+dword = 1
+
+# ======================================================================= Essential (more)
+
+[[tweak]]
+id = "consumer-features"
+name = "Stop promoted apps installing themselves"
+group = "essential"
+category = "Clutter"
+description = "Turns off Windows' 'consumer experiences': the games and promoted apps (Candy Crush, TikTok…) that appear in Start for new user accounts."
+risk = "safe"
+note = "Windows fully honours this policy on Enterprise and Education. On Home and Pro it still cuts most of them; 'Turn off ads, tips and suggestions' covers the rest."
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\Microsoft\Windows\CloudContent'
+name = "DisableWindowsConsumerFeatures"
+dword = 1
+
+[[tweak]]
+id = "folder-discovery"
+name = "Stop File Explorer guessing folder types"
+group = "essential"
+category = "File Explorer"
+description = "File Explorer normally inspects each folder's contents to pick a layout (Pictures, Music…), which makes big folders slow to open and changes their columns. This uses the plain layout everywhere."
+risk = "safe"
+applies = "explorer"
+[[tweak.step]]
+reg = 'HKCU\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\Bags\AllFolders\Shell'
+name = "FolderType"
+sz = "NotSpecified"
+
+[[tweak]]
+id = "storage-sense"
+name = "Turn off Storage Sense"
+group = "essential"
+category = "Storage"
+description = "Stops Windows deleting files on its own schedule (temporary files, old Downloads, the Recycle Bin, OneDrive files made online-only). MotionTool's Cleaner does it when you ask, with a preview."
+risk = "safe"
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\Windows\CurrentVersion\StorageSense\Parameters\StoragePolicy'
+name = "01"
+dword = 0
+
+[[tweak]]
+id = "wifi-sense"
+name = "Turn off Wi-Fi Sense"
+group = "essential"
+category = "Privacy"
+description = "Stops Windows reporting Wi-Fi hotspots and joining suggested open hotspots automatically."
+risk = "safe"
+note = "Mostly removed from current Windows; this makes sure the leftovers stay off."
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Microsoft\PolicyManager\default\WiFi\AllowWiFiHotSpotReporting'
+name = "value"
+dword = 0
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Microsoft\PolicyManager\default\WiFi\AllowAutoConnectToWiFiSenseHotspots'
+name = "value"
+dword = 0
+
+[[tweak]]
+id = "hibernation"
+name = "Turn off hibernation"
+group = "essential"
+category = "Storage"
+description = "Deletes hiberfil.sys (often several GB) and turns off Fast Startup, which depends on it. Fast Startup only half-shuts down, so drivers and updates sometimes don't reset properly until a real restart."
+risk = "moderate"
+note = "Optional. On a laptop you lose the 'Hibernate' option; sleep still works. Starting from cold can take a few seconds longer."
+[[tweak.step]]
+hibernate = false
+
+[[tweak]]
+id = "wpbt"
+name = "Stop firmware installing manufacturer apps"
+group = "essential"
+category = "Clutter"
+description = "Blocks the Windows Platform Binary Table: a way for PC and motherboard makers (ASUS, Lenovo, MSI…) to make Windows install their software from the firmware, even after a clean install."
+risk = "moderate"
+applies = "restart"
+[[tweak.step]]
+reg = 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager'
+name = "DisableWpbtExecution"
+dword = 1
+
+# ======================================================================= Advanced (more)
+
+[[tweak]]
+id = "disable-ipv6"
+name = "Turn off IPv6"
+group = "advanced"
+category = "Network"
+description = "Switches IPv6 off on every adapter. Some old games and VPNs behave better without it."
+risk = "advanced"
+evidence = "weak"
+applies = "restart"
+note = "Microsoft advises against this: parts of Windows rely on IPv6. 'Prefer IPv4 over IPv6' is the safer choice. Only one of the two can be on."
+choice = "ipv6"
+[[tweak.step]]
+reg = 'HKLM\SYSTEM\CurrentControlSet\Services\Tcpip6\Parameters'
+name = "DisabledComponents"
+dword = 255
+
+[[tweak]]
+id = "teredo"
+name = "Turn off Teredo"
+group = "advanced"
+category = "Network"
+description = "Teredo tunnels IPv6 over IPv4. It's rarely needed and adds a network adapter that some games and anti-cheats dislike."
+risk = "moderate"
+evidence = "mixed"
+applies = "restart"
+note = "Xbox party chat and some peer-to-peer Xbox games use Teredo: leave it on if you play those."
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\Microsoft\Windows\TCPIP\v6Transition'
+name = "Teredo_State"
+sz = "Disabled"
+
+[[tweak]]
+id = "notifications-calendar"
+name = "Turn off notifications and the calendar flyout"
+group = "advanced"
+category = "Clutter"
+description = "Hides the notification centre and calendar flyout and stops app notifications (toasts)."
+risk = "moderate"
+applies = "sign_out"
+note = "You won't see any app notifications, including ones you might want (Discord, email, update reminders)."
+[[tweak.step]]
+reg = 'HKCU\Software\Policies\Microsoft\Windows\Explorer'
+name = "DisableNotificationCenter"
+dword = 1
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\Windows\CurrentVersion\PushNotifications'
+name = "ToastEnabled"
+dword = 0
+
+[[tweak]]
+id = "visual-effects"
+name = "Visual effects for performance"
+group = "advanced"
+category = "Performance"
+description = "Turns off window animations, fades, shadows, translucent selection and Aero Peek, and shortens the menu delay. Keeps smooth fonts and thumbnails."
+risk = "moderate"
+evidence = "weak"
+applies = "sign_out"
+note = "Makes a real difference only on old or very low-end graphics. On a modern GPU these effects cost almost nothing."
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects'
+name = "VisualFXSetting"
+dword = 3
+[[tweak.step]]
+reg = 'HKCU\Control Panel\Desktop'
+name = "DragFullWindows"
+sz = "0"
+[[tweak.step]]
+reg = 'HKCU\Control Panel\Desktop'
+name = "MenuShowDelay"
+sz = "200"
+[[tweak.step]]
+reg = 'HKCU\Control Panel\Desktop\WindowMetrics'
+name = "MinAnimate"
+sz = "0"
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
+name = "ListviewAlphaSelect"
+dword = 0
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
+name = "ListviewShadow"
+dword = 0
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
+name = "TaskbarAnimations"
+dword = 0
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\Windows\DWM'
+name = "EnableAeroPeek"
+dword = 0
+
+[[tweak]]
+id = "device-auto-installs"
+name = "Stop automatic driver and device app installs"
+group = "advanced"
+category = "Clutter"
+description = "Stops Windows Update fetching drivers and manufacturer apps (Razer Synapse, Logitech G HUB, Armoury Crate…) when a device is plugged in, so you choose what gets installed."
+risk = "moderate"
+note = "You then install GPU, chipset and other drivers yourself from the manufacturer. Drivers already installed keep working."
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\DriverSearching'
+name = "SearchOrderConfig"
+dword = 0
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Device Metadata'
+name = "PreventDeviceMetadataFromNetwork"
+dword = 1
+
+[[tweak]]
+id = "brave-debloat"
+name = "Brave: turn off Rewards, Wallet, VPN, Leo and News"
+group = "advanced"
+category = "Apps"
+description = "Uses Brave's own policies to remove the crypto, VPN, AI chat, Talk and News extras, leaving a plain fast browser with its ad blocking."
+risk = "safe"
+note = "Brave shows 'Managed by your organisation' in its menu while these policies are set; that's expected."
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\BraveSoftware\Brave'
+name = "BraveRewardsDisabled"
+dword = 1
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\BraveSoftware\Brave'
+name = "BraveWalletDisabled"
+dword = 1
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\BraveSoftware\Brave'
+name = "BraveVPNDisabled"
+dword = 1
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\BraveSoftware\Brave'
+name = "BraveAIChatEnabled"
+dword = 0
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\BraveSoftware\Brave'
+name = "BraveTalkDisabled"
+dword = 1
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\BraveSoftware\Brave'
+name = "BraveNewsDisabled"
+dword = 1
+
+[[tweak]]
+id = "utc-time"
+name = "Hardware clock in UTC (dual boot)"
+group = "advanced"
+category = "System"
+description = "Makes Windows read the PC's clock as UTC, like Linux does, so the time stops jumping when you switch between Windows and Linux."
+risk = "advanced"
+applies = "restart"
+note = "Only if you dual-boot Linux. Otherwise your clock ends up wrong by your time zone's offset."
+[[tweak.step]]
+reg = 'HKLM\SYSTEM\CurrentControlSet\Control\TimeZoneInformation'
+name = "RealTimeIsUniversal"
+dword = 1
+
+# ======================================================================= Gaming
+
+[[tweak]]
+id = "game-mode"
+name = "Game Mode on"
+group = "gaming"
+category = "Games"
+description = "Lets Windows prioritise the game you're playing and hold back Windows Update installs and notifications while it runs."
+risk = "safe"
+evidence = "mixed"
+note = "On by default on most PCs; this makes sure. The gain is small on a fast PC and largest when background apps compete for the CPU."
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\GameBar'
+name = "AutoGameModeEnabled"
+dword = 1
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\GameBar'
+name = "AllowAutoGameMode"
+dword = 1
+
+[[tweak]]
+id = "game-dvr"
+name = "Turn off Xbox Game Bar background recording"
+group = "gaming"
+category = "Games"
+description = "Stops Game DVR silently recording the last minutes of play, which costs GPU encoder time and some FPS. The Game Bar overlay itself still opens with Win+G."
+risk = "safe"
+evidence = "solid"
+[[tweak.step]]
+reg = 'HKCU\System\GameConfigStore'
+name = "GameDVR_Enabled"
+dword = 0
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\Windows\CurrentVersion\GameDVR'
+name = "AppCaptureEnabled"
+dword = 0
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\Microsoft\Windows\GameDVR'
+name = "AllowGameDVR"
+dword = 0
+
+[[tweak]]
+id = "hags"
+name = "Hardware-accelerated GPU scheduling"
+group = "gaming"
+category = "Graphics"
+description = "Lets the graphics card manage its own memory and scheduling, which can cut latency a little. Needed for DLSS Frame Generation on NVIDIA."
+risk = "moderate"
+evidence = "mixed"
+applies = "restart"
+note = "Needs a GPU and driver that support it (NVIDIA GTX 10 series / AMD RX 5000 or newer). Some PCs see no change; a few older setups stutter more. Measure with the benchmark."
+[[tweak.step]]
+reg = 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers'
+name = "HwSchMode"
+dword = 2
+
+[[tweak]]
+id = "windowed-optimisations"
+name = "Optimisations for windowed games"
+group = "gaming"
+category = "Graphics"
+description = "Uses the newer flip presentation model for DirectX 10 and 11 games in windowed and borderless mode: lower latency and VRR support, like fullscreen."
+risk = "safe"
+evidence = "mixed"
+min_build = 22000
+note = "This sets Windows' whole DirectX graphics settings value, so other switches stored there (Auto HDR, VRR) go back to their defaults while it's on; undo restores them."
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\DirectX\UserGpuPreferences'
+name = "DirectXUserGlobalSettings"
+sz = "SwapEffectUpgradeEnable=1;"
+
+[[tweak]]
+id = "fullscreen-optimisations"
+name = "Turn off fullscreen optimisations"
+group = "gaming"
+category = "Graphics"
+description = "Makes 'fullscreen' games use true exclusive fullscreen instead of Windows' optimised borderless mode."
+risk = "advanced"
+evidence = "weak"
+note = "Fullscreen optimisations usually match exclusive fullscreen for latency now, and make alt-tab and overlays smoother. Turn this off only if a specific older game stutters."
+[[tweak.step]]
+reg = 'HKCU\System\GameConfigStore'
+name = "GameDVR_FSEBehaviorMode"
+dword = 2
+[[tweak.step]]
+reg = 'HKCU\System\GameConfigStore'
+name = "GameDVR_HonorUserFSEBehaviorMode"
+dword = 1
+[[tweak.step]]
+reg = 'HKCU\System\GameConfigStore'
+name = "GameDVR_FSEBehavior"
+dword = 2
+[[tweak.step]]
+reg = 'HKCU\System\GameConfigStore'
+name = "GameDVR_DXGIHonorFSEWindowsCompatible"
+dword = 1
+
+[[tweak]]
+id = "mpo-off"
+name = "Turn off multiplane overlay (MPO)"
+group = "gaming"
+category = "Graphics"
+description = "Turns off a display feature that lets the GPU compose layers separately. Fixes flickering, black flashes and stutter in browsers and games on some setups, especially NVIDIA with several monitors."
+risk = "advanced"
+evidence = "mixed"
+applies = "restart"
+note = "Only worth it if you see those symptoms. Otherwise it slightly raises GPU power use for video."
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Microsoft\Windows\Dwm'
+name = "OverlayTestMode"
+dword = 5
+
+[[tweak]]
+id = "msi-mode"
+name = "MSI interrupts for the graphics card"
+group = "gaming"
+category = "Graphics"
+description = "Switches the graphics card to message-signalled interrupts, which have lower overhead than the old shared line interrupts."
+risk = "advanced"
+evidence = "weak"
+applies = "restart"
+note = "Current NVIDIA and AMD drivers already use MSI, so this usually changes nothing. Reinstalling the GPU driver resets it."
+[[tweak.step]]
+reg = 'HKLM\{gpu}\Device Parameters\Interrupt Management\MessageSignaledInterruptProperties'
+name = "MSISupported"
+dword = 1
+
+[[tweak]]
+id = "power-throttling"
+name = "Turn off power throttling"
+group = "gaming"
+category = "CPU and power"
+description = "Stops Windows running background processes on slower, efficient cores and clocks to save power, so background tools (overlays, voice chat, recording) keep full speed."
+risk = "moderate"
+evidence = "mixed"
+applies = "restart"
+note = "Costs battery life on a laptop. Most useful on Intel hybrid CPUs (12th gen and newer)."
+[[tweak.step]]
+reg = 'HKLM\SYSTEM\CurrentControlSet\Control\Power\PowerThrottling'
+name = "PowerThrottlingOff"
+dword = 1
+
+[[tweak]]
+id = "usb-suspend"
+name = "Turn off USB selective suspend"
+group = "gaming"
+category = "CPU and power"
+description = "Stops Windows powering down idle USB devices, which can make a mouse, headset or controller lag or drop out for a moment when it wakes."
+risk = "moderate"
+evidence = "mixed"
+note = "Changes the active power plan only. Uses a little more power on laptops."
+[[tweak.step]]
+power = "2a737441-1930-4402-8d77-b2bebba308a3/48e6b7a6-50f5-4782-a5d4-53bb8f07e226"
+value = 0
+
+[[tweak]]
+id = "unpark-cores"
+name = "Keep all CPU cores unparked"
+group = "gaming"
+category = "CPU and power"
+description = "Stops Windows parking (idling) CPU cores, so threads never wait for a core to wake up."
+risk = "advanced"
+evidence = "weak"
+note = "On modern CPUs a core wakes in microseconds and Windows already parks sensibly; tests rarely show a difference. Raises idle power and heat. Changes the active power plan only."
+[[tweak.step]]
+power = "54533251-82be-4824-96c1-47b60b740d00/0cc5b647-c1df-4637-891a-dec35c318583"
+value = 100
+
+[[tweak]]
+id = "multimedia-scheduler"
+name = "Prioritise games in the multimedia scheduler"
+group = "gaming"
+category = "CPU and power"
+description = "Lowers the CPU share reserved for background tasks from 20% to 10%, lifts the network throttling Windows applies while media plays, and gives the 'Games' task class high priority."
+risk = "moderate"
+evidence = "weak"
+note = "A classic tweak with little measured benefit on current Windows. Harmless; measure before and after if you're curious."
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile'
+name = "SystemResponsiveness"
+dword = 10
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile'
+name = "NetworkThrottlingIndex"
+dword = 4294967295
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games'
+name = "GPU Priority"
+dword = 8
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games'
+name = "Priority"
+dword = 6
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games'
+name = "Scheduling Category"
+sz = "High"
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games'
+name = "SFIO Priority"
+sz = "High"
+
+[[tweak]]
+id = "timer-tick"
+name = "Steady system timer (no dynamic tick)"
+group = "gaming"
+category = "CPU and power"
+description = "Stops Windows pausing the system timer when idle, for more even timing. Also removes the 'useplatformclock' boot option if an old guide set it, since forcing the platform clock adds latency."
+risk = "advanced"
+evidence = "weak"
+applies = "restart"
+note = "Measured effects are small and vary by PC. Uses a little more power when idle."
+[[tweak.step]]
+bcd = "disabledynamictick"
+bcd_value = "yes"
+[[tweak.step]]
+bcd = "useplatformclock"
+delete = true
+
+[[tweak]]
+id = "nagle"
+name = "Turn off Nagle's algorithm"
+group = "gaming"
+category = "Network"
+description = "Makes Windows send small TCP packets straight away instead of batching them, on every connected network adapter."
+risk = "advanced"
+evidence = "weak"
+applies = "restart"
+note = "Almost all fast-paced games use UDP, which Nagle doesn't touch. Can help a few older TCP-based games (some MMOs). Adds a little network overhead."
+[[tweak.step]]
+reg = 'HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{interface}'
+name = "TcpAckFrequency"
+dword = 1
+[[tweak.step]]
+reg = 'HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{interface}'
+name = "TCPNoDelay"
+dword = 1
+
+# ======================================================================= Preferences (more)
+
+[[tweak]]
+id = "long-paths"
+name = "Allow long file paths"
+group = "preferences"
+category = "System"
+description = "Lets apps that support it use paths longer than 260 characters. Useful for deep node_modules and Rust target folders."
+risk = "safe"
+[[tweak.step]]
+reg = 'HKLM\SYSTEM\CurrentControlSet\Control\FileSystem'
+name = "LongPathsEnabled"
+dword = 1
+
+[[tweak]]
+id = "lock-screen"
+name = "Skip the lock screen"
+group = "preferences"
+category = "Sign-in"
+description = "Goes straight to the sign-in box instead of the picture-and-clock lock screen."
+risk = "safe"
+note = "Windows honours this fully on Enterprise and Education; Home and Pro may still show it."
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Personalization'
+name = "NoLockScreen"
+dword = 1
+
+[[tweak]]
+id = "logon-blur"
+name = "Sharp sign-in background"
+group = "preferences"
+category = "Sign-in"
+description = "Turns off the frosted-glass blur on the sign-in screen's background picture."
+risk = "safe"
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\Microsoft\Windows\System'
+name = "DisableAcrylicBackgroundOnLogon"
+dword = 1
+
+[[tweak]]
+id = "scrollbars"
+name = "Always show scrollbars"
+group = "preferences"
+category = "Look"
+description = "Keeps full scrollbars visible in Settings and modern apps instead of thin ones that appear only on hover."
+risk = "safe"
+[[tweak.step]]
+reg = 'HKCU\Control Panel\Accessibility'
+name = "DynamicScrollbars"
+dword = 0
+
+[[tweak]]
+id = "settings-home"
+name = "Hide the Home page in Settings"
+group = "preferences"
+category = "Look"
+description = "Removes the Home page (with its Microsoft account and OneDrive cards) from Settings, so it opens on System."
+risk = "safe"
+min_build = 22000
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer'
+name = "SettingsPageVisibility"
+sz = "hide:home"
+
+[[tweak]]
+id = "home-gallery"
+name = "Hide Home and Gallery in File Explorer"
+group = "preferences"
+category = "File Explorer"
+description = "Removes Home and Gallery from File Explorer's navigation pane."
+risk = "safe"
+min_build = 22000
+applies = "explorer"
+[[tweak.step]]
+reg = 'HKCU\Software\Classes\CLSID\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}'
+name = "System.IsPinnedToNameSpaceTree"
+dword = 0
+[[tweak.step]]
+reg = 'HKCU\Software\Classes\CLSID\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}'
+name = "System.IsPinnedToNameSpaceTree"
+dword = 0
+
+[[tweak]]
+id = "snap-flyout"
+name = "No Snap layouts on the maximise button"
+group = "preferences"
+category = "Windows"
+description = "Stops the Snap layouts grid popping up when you hover over a window's maximise button. Win+Z still shows it."
+risk = "safe"
+min_build = 22000
+[[tweak.step]]
+reg = 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
+name = "EnableSnapAssistFlyout"
+dword = 0
+
+[[tweak]]
+id = "window-snapping"
+name = "Turn off window snapping"
+group = "preferences"
+category = "Windows"
+description = "Dragging a window to a screen edge no longer snaps or resizes it."
+risk = "safe"
+applies = "sign_out"
+[[tweak.step]]
+reg = 'HKCU\Control Panel\Desktop'
+name = "WindowArrangementActive"
+sz = "0"
+
+# ======================================================================= Windows Update modes (pick one)
+
+[[tweak]]
+id = "updates-default"
+name = "Default"
+group = "updates"
+category = "Windows Update"
+description = "Windows decides: feature and quality updates install automatically, and it restarts outside your active hours."
+risk = "safe"
+choice = "updates"
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate'
+name = "DeferFeatureUpdates"
+delete = true
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate'
+name = "DeferFeatureUpdatesPeriodInDays"
+delete = true
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate'
+name = "DeferQualityUpdates"
+delete = true
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate'
+name = "DeferQualityUpdatesPeriodInDays"
+delete = true
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU'
+name = "NoAutoRebootWithLoggedOnUsers"
+delete = true
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU'
+name = "NoAutoUpdate"
+delete = true
+
+[[tweak]]
+id = "updates-security"
+name = "Security only (recommended)"
+group = "updates"
+category = "Windows Update"
+description = "Security fixes arrive 4 days after release (time for broken ones to be pulled). Big feature updates wait a year. Windows won't restart while you're signed in."
+risk = "safe"
+choice = "updates"
+note = "Deferral is a Windows Update for Business policy: Pro, Enterprise and Education honour it; Home ignores the deferral but keeps the no-restart setting."
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate'
+name = "DeferFeatureUpdates"
+dword = 1
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate'
+name = "DeferFeatureUpdatesPeriodInDays"
+dword = 365
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate'
+name = "DeferQualityUpdates"
+dword = 1
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate'
+name = "DeferQualityUpdatesPeriodInDays"
+dword = 4
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU'
+name = "NoAutoRebootWithLoggedOnUsers"
+dword = 1
+
+[[tweak]]
+id = "updates-off"
+name = "Turn off updates"
+group = "updates"
+category = "Windows Update"
+description = "Stops Windows Update completely: no security fixes, no drivers or Defender definitions from Windows Update, and the Store may stop updating apps."
+risk = "advanced"
+reduces_security = true
+choice = "updates"
+note = "Your PC stops getting security fixes. Use it only for a short time (a tournament, an offline machine) and switch back. Windows' Update Medic service may turn the update service back on by itself."
+[[tweak.step]]
+reg = 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU'
+name = "NoAutoUpdate"
+dword = 1
+[[tweak.step]]
+service = "wuauserv"
+start = "disabled"
+[[tweak.step]]
+service = "UsoSvc"
+start = "disabled"
+
+# ======================================================================= Windows features and boot options
+
+[[tweak]]
+id = "netfx3"
+name = ".NET Framework 3.5"
+group = "features"
+category = "Windows features"
+description = "Older apps and games need .NET 2.0 and 3.5. Windows downloads it from Windows Update."
+risk = "safe"
+note = "Takes a few minutes."
+[[tweak.step]]
+feature = "NetFx3"
+enabled = true
+
+[[tweak]]
+id = "wsl"
+name = "Windows Subsystem for Linux"
+group = "features"
+category = "Windows features"
+description = "Runs Linux distributions (Ubuntu, Debian…) inside Windows, with the virtual machine platform WSL 2 needs."
+risk = "safe"
+applies = "restart"
+note = "Turns on virtualisation features. A few older anti-cheats refuse to run while it's on."
+[[tweak.step]]
+feature = "Microsoft-Windows-Subsystem-Linux"
+enabled = true
+[[tweak.step]]
+feature = "VirtualMachinePlatform"
+enabled = true
+
+[[tweak]]
+id = "hyper-v"
+name = "Hyper-V"
+group = "features"
+category = "Windows features"
+description = "Microsoft's virtual machine platform and manager (Pro, Enterprise and Education)."
+risk = "moderate"
+applies = "restart"
+note = "While Hyper-V is on, Windows itself runs on the hypervisor: some games lose a few percent of performance and VMware or VirtualBox run slower."
+[[tweak.step]]
+feature = "Microsoft-Hyper-V-All"
+enabled = true
+
+[[tweak]]
+id = "sandbox"
+name = "Windows Sandbox"
+group = "features"
+category = "Windows features"
+description = "A throwaway Windows desktop for trying unknown programs safely; everything is wiped when it closes (Pro and above)."
+risk = "safe"
+applies = "restart"
+[[tweak.step]]
+feature = "Containers-DisposableClientVM"
+enabled = true
+
+[[tweak]]
+id = "legacy-media"
+name = "Legacy media components (DirectPlay)"
+group = "features"
+category = "Windows features"
+description = "DirectPlay and the other legacy components some games from before 2010 need."
+risk = "safe"
+[[tweak.step]]
+feature = "LegacyComponents"
+enabled = true
+[[tweak.step]]
+feature = "DirectPlay"
+enabled = true
+
+[[tweak]]
+id = "legacy-f8"
+name = "F8 boot menu"
+group = "features"
+category = "Recovery"
+description = "Brings back the classic boot menu: press F8 while the PC starts to reach Safe Mode and other recovery options."
+risk = "safe"
+applies = "restart"
+note = "Adds a fraction of a second to each start while Windows listens for F8."
+[[tweak.step]]
+bcd = "bootmenupolicy"
+bcd_value = "Legacy"
+
+[[tweak]]
+id = "registry-backup"
+name = "Daily registry backup"
+group = "features"
+category = "Recovery"
+description = "Windows stopped backing up the registry in 2018. This turns the daily backup to System32\\config\\RegBack back on, for recovery if the registry is ever damaged."
+risk = "safe"
+applies = "restart"
+[[tweak.step]]
+reg = 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Configuration Manager'
+name = "EnablePeriodicBackup"
+dword = 1
+[[tweak.step]]
+task = '\Microsoft\Windows\Registry\RegIdleBackup'
+enabled = true
+
+# ======================================================================= Presets
+# Choosing a preset only ticks its tweaks; the usual preview comes first.
+
+[[preset]]
+id = "standard"
+name = "Standard"
+description = "The safe, balanced set for any PC: telemetry, ads and promoted apps off, quieter Edge, rarely used services on Manual, Game DVR recording off, security-only updates."
+tweaks = ["telemetry", "activity-history", "ads-suggestions", "consumer-features", "bing-search", "copilot-recall", "delivery-optimization", "dev-telemetry", "edge-quiet", "services-manual", "folder-discovery", "wifi-sense", "end-task", "game-dvr", "updates-security"]
+
+[[preset]]
+id = "minimal"
+name = "Minimal"
+description = "Just the debloat basics: telemetry, ads, promoted apps and manufacturer firmware installs."
+tweaks = ["telemetry", "ads-suggestions", "consumer-features", "services-manual", "wpbt"]
+
+[[preset]]
+id = "advanced"
+name = "Advanced"
+description = "Standard plus the stronger trade-offs: no hibernation, location, error reporting, Storage Sense or background apps, no automatic driver installs, Teredo off."
+tweaks = ["telemetry", "activity-history", "ads-suggestions", "consumer-features", "bing-search", "copilot-recall", "delivery-optimization", "dev-telemetry", "edge-quiet", "services-manual", "folder-discovery", "wifi-sense", "end-task", "game-dvr", "updates-security", "location", "error-reporting", "storage-sense", "hibernation", "wpbt", "background-apps", "device-auto-installs", "teredo"]
+
+[[preset]]
+id = "max-fps"
+name = "Max FPS"
+description = "Standard plus every gaming tweak with real evidence behind it: Game Mode, GPU scheduling, windowed optimisations, no power throttling, USB suspend, background apps or hibernation. The weak-evidence tweaks are left for you to choose."
+tweaks = ["telemetry", "activity-history", "ads-suggestions", "consumer-features", "bing-search", "copilot-recall", "delivery-optimization", "dev-telemetry", "edge-quiet", "services-manual", "folder-discovery", "wifi-sense", "end-task", "game-dvr", "updates-security", "game-mode", "hags", "windowed-optimisations", "power-throttling", "usb-suspend", "background-apps", "hibernation"]

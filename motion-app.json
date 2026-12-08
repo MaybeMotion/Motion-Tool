@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "motion-tool",
+  "name": "MotionTool",
+  "version": "1.0.0",
+  "publisher": "MaybeMotion",
+  "category": "Utilities",
+  "summary": "Set up, tune and clean Windows: a fresh-install wizard, app installer, tweaks with undo, and a safe cleaner.",
+  "description": "MotionTool gets a Windows PC the way you like it and keeps it that way.\n\nFresh Install runs everything a new PC needs in one go: a restore point, the Visual C++, DirectX, .NET and WebView2 runtimes, your apps through winget, your tweaks, power plan and DNS, and a safe clean. It also points you to the right graphics driver page. Save your setup as a profile and take it to the next PC on a USB stick or a GitHub gist.\n\nThe Optimiser explains every tweak, shows what it changes before it does, and keeps a full History so anything can be undone. The Cleaner only removes what's safe, the Space view finds what's filling your drives, and the Uninstaller removes apps with their leftovers. Startup & Services shows what starts with Windows and what's worth turning off.",
+  "icon": "motion-tool.png",
+  "accent": "#10B981",
+  "homepage": "https://github.com/MaybeMotion/Motion-Tool",
+  "platforms": ["windows-x64"],
+  "min_windows_build": 17763,
+
+  "executable": "MotionTool.exe",
+  "arguments": {},
+  "single_instance": true,
+  "process_names": ["MotionTool.exe", "motiontool-cli.exe"],
+
+  "start_menu_shortcut": "MotionTool",
+
+  "settings_paths": ["%APPDATA%\\Motion\\MotionTool"],
+  "app_data": []
+}

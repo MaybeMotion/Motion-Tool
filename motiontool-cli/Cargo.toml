@@ -1,0 +1,15 @@
+[package]
+name = "motiontool-cli"
+description = "motiontool: MotionTool from the command line"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "motiontool-cli"
+path = "src/main.rs"
+
+[dependencies]
+motiontool-core = { path = "../motiontool-core" }
+clap = { version = "4", features = ["derive"] }
+chrono.workspace = true

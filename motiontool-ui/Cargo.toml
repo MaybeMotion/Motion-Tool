@@ -1,0 +1,37 @@
+[package]
+name = "motiontool-ui"
+description = "MotionTool - Windows optimiser, drive cleaner and app installer, part of the Motion suite"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "MotionTool"
+path = "src/main.rs"
+
+[features]
+# testhook: scripted screenshots of every page (developer builds only; adds the PNG encoder).
+testhook = []
+
+[build-dependencies]
+# winresource: embeds the icon, version details and the Windows manifest.
+winresource = "0.1"
+
+[dependencies]
+motiontool-core = { path = "../motiontool-core" }
+# The Motion suite's shared look (themes, palette, fonts, widgets, window helpers).
+motion-theme = { path = "../../MotionShared/motion-theme" }
+motion-ui = { path = "../../MotionShared/motion-ui" }
+# eframe/egui 0.37 with the glow backend only, like every Motion app (wgpu costs ~280 MB idle).
+eframe = { version = "0.37", default-features = false, features = ["glow", "default_fonts"] }
+raw-window-handle = "0.6"
+serde.workspace = true
+toml.workspace = true
+tracing.workspace = true
+chrono.workspace = true
+rayon = "1"
+image = { version = "0.25", default-features = false, features = ["png"] }
+
+[dependencies.windows]
+version = "0.62"
+features = ["Win32_Foundation", "Win32_Security", "Win32_System_Console", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging"]
