@@ -54,6 +54,8 @@ pub struct Settings {
     pub auto_restore_point: bool,
     /// Ask for admin rights when MotionTool starts.
     pub elevate_at_launch: bool,
+    /// The Desktop page: sort mode, layout options, pins, Recycle Bin rule.
+    pub desktop: crate::desktop::Options,
 }
 
 impl Default for Settings {
@@ -68,6 +70,7 @@ impl Default for Settings {
             allow_permanent_delete: false,
             auto_restore_point: true,
             elevate_at_launch: true,
+            desktop: crate::desktop::Options::default(),
         }
     }
 }

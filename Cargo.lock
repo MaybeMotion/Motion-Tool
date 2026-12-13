@@ -1372,7 +1372,7 @@ dependencies = [
 
 [[package]]
 name = "motiontool-cli"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "chrono",
  "clap",
@@ -1381,7 +1381,7 @@ dependencies = [
 
 [[package]]
 name = "motiontool-core"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "blake3",
  "chrono",
@@ -1400,7 +1400,7 @@ dependencies = [
 
 [[package]]
 name = "motiontool-ui"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "chrono",
  "eframe",

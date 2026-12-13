@@ -18,13 +18,13 @@ impl ToolApp {
         glow(&p, logo.shrink(4.0), 10.0, pal.accent.gamma_multiply(0.25), 16.0);
         p.image(self.brand.id(), logo, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
         p.text(pos2(logo.right() + 11.0, logo.center().y - 7.0), Align2::LEFT_CENTER, "MotionTool", semibold(16.5), pal.text);
-        p.text(pos2(logo.right() + 11.0, logo.center().y + 10.0), Align2::LEFT_CENTER, "Optimise · Clean · Install", regular(11.5), pal.faint);
+        p.text(pos2(logo.right() + 11.0, logo.center().y + 10.0), Align2::LEFT_CENTER, "Optimise · Clean · Tidy", regular(11.5), pal.faint);
 
         let top = full.top() + 86.0;
         let item_h = 38.0;
         let gap = 3.0;
         // A small gap before History and Settings, which aren't tools.
-        let y_of = |i: usize| top + i as f32 * (item_h + gap) + if i >= 7 { 18.0 } else { 0.0 };
+        let y_of = |i: usize| top + i as f32 * (item_h + gap) + if i >= 8 { 18.0 } else { 0.0 };
         let selected = Route::ALL.iter().position(|r| *r == self.route).unwrap_or(0);
         let target_y = y_of(selected);
         let y = ui.ctx().animate_value_with_time(Id::unique("nav-highlight"), target_y, if reduced { 0.0 } else { 0.28 });

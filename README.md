@@ -31,6 +31,7 @@ MotionTool/
 │  ├─ startup.rs      startup apps (Run keys, Startup folders, tasks), StartupApproved on/off, services advice
 │  ├─ profile.rs      profiles: TOML format, checks, capture this PC, files / USB sticks / gists
 │  ├─ fresh.rs        Fresh Install: runtimes, prepare (what's on this PC), plan, run the steps, report
+│  ├─ desktop/        desktop icons: read and place through the shell (win.rs), sort modes, grid plans, colour, snapshots, saved layouts
 │  ├─ gpu.rs          graphics cards, driver versions, the maker's driver page
 │  ├─ shellicon.rs, procs.rs   program icons as RGBA; running processes
 │  ├─ history.rs      apply/undo engine: records the original value before every change
@@ -43,6 +44,7 @@ MotionTool/
 │  ├─ meta.rs         risk level / reversible / lowers security / evidence, on every item
 │  └─ settings.rs, cmd.rs, paths.rs, format.rs, logging.rs
 ├─ motiontool-ui/     MotionTool.exe (egui + the suite's MotionShared look)
+│  ├─ src/pages/      one file per page (desktop.rs: the Desktop page and its live preview)
 │  ├─ assets/icons/   96 px app icons, built into the exe
 │  └─ examples/icon_png.rs   exports the app icon as a PNG (for MotionHub)
 ├─ motiontool-cli/    motiontool-cli.exe
@@ -53,7 +55,7 @@ MotionTool/
    └─ release-readme.txt
 ```
 
-Builds need `Desktop\MotionShared` beside this folder (the shared `motion-theme` and `motion-ui` crates), like every Motion app.
+Builds need `Dev\Motion\MotionShared` beside this folder (the shared `motion-theme` and `motion-ui` crates), like every Motion app.
 
 ## Build and run
 
@@ -96,6 +98,10 @@ The CLI:
 .\target\release\motiontool-cli.exe updates security --yes
 .\target\release\motiontool-cli.exe fix
 .\target\release\motiontool-cli.exe fix network --dry-run
+.\target\release\motiontool-cli.exe desktop list --positions
+.\target\release\motiontool-cli.exe desktop arrange --by colour --gaps --dry-run
+.\target\release\motiontool-cli.exe desktop snapshot Work
+.\target\release\motiontool-cli.exe desktop restore Work
 .\target\release\motiontool-cli.exe bench run --label Before
 .\target\release\motiontool-cli.exe bench compare 1 2
 .\target\release\motiontool-cli.exe space drives
@@ -223,6 +229,28 @@ Paths are compared after resolving `..`, by whole components, case-insensitively
 **MotionHub.** `motion-app.json` follows the suite's schema 1 (id `motion-tool`, executable, single instance, process names, settings folder). `tools/package.ps1` turns it into `dist\catalogue-entry.json` with the zip's size and SHA-256, ready to add to the Motion catalogue, and the release gets the zip, `MotionTool.exe`, `bootstrap.ps1` and `SHA256SUMS.txt`.
 
 **Build outputs in personal folders.** Rust `target` folders next to a `Cargo.toml`, and `node_modules` next to a `package.json`, may be removed even inside Documents or Desktop. They're rebuilt by `cargo build` / `npm install`. Everything else there stays "files you pick yourself only".
+
+**Desktop.** Arranges the icons on the Windows desktop and nothing else: no file is moved, renamed or deleted, and it needs no admin.
+- **Reading:** goes through the shell itself (`IShellWindows::FindWindowSW(SWC_DESKTOP)` → `IShellBrowser` → `IFolderView2`), so it sees exactly what Explorer shows, including the Public desktop. Positions are in the desktop list view's own coordinates (per-monitor DPI aware), and the grid (spacing, first cell, the primary monitor's work area without the taskbar or MotionBar) is worked out from them.
+- **Sorting:**
+  - A–Z is natural (`Track 9` before `Track 10`), ignores case and `.lnk`.
+  - Colour takes each icon's dominant hue from a 48 px shell image, ignoring transparent and grey pixels. It runs on rayon and is cached by path + modified time, so a re-sort is instant. Grey icons go last.
+  - Type groups apps, folders, files by extension, then web links.
+  - Date and Size sort newest or biggest first. Size applies to files only; folders and shortcuts follow, A–Z.
+  - Custom is the order you drag in the preview.
+- **Layout:** columns or rows, from the top-left or top-right corner, an optional gap between groups, and right-click to pin an icon to its cell.
+- **Recycle Bin:** always goes top right after every arrangement and restore (Settings toggle, on by default).
+- **Other screens:** only the primary monitor is arranged. Icons on other screens stay put unless you choose to bring them over.
+- **Applying:**
+  - turns "Auto arrange icons" off, or Windows would pile the icons back on the left
+  - keeps "Align to grid" on
+  - moves everything in one `SelectAndPositionItems` batch
+  - records the old layout and flags as one History entry (`desktop:layout`), so Undo puts every icon back; an older entry can't be undone over a newer one
+- **Saved layouts** live in `desktop_layouts.toml`. Restoring skips icons that are gone and puts new ones in free cells.
+- **Hiding:** "Hide desktop icons" and "Show Recycle Bin" are ordinary History settings.
+- **Reading again:** the desktop is read on each visit and with Refresh; there are no watchers or polling.
+
+**Closing.** The X closes MotionTool completely: no tray icon, nothing left running. Background jobs belong to the window and end with it.
 
 ## Known differences from the brief
 

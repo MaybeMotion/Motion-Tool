@@ -516,6 +516,7 @@ pub fn state(sys: &dyn System, t: &Tweak, build: u32) -> Result<State> {
     let (mut set, mut total) = (0, 0);
     for a in t.actions_on(sys) {
         let is_set = match &a {
+            Action::DesktopLayout { .. } => continue, // never part of a tweak
             Action::Setting { knob, value } => match sys.setting(knob) {
                 Err(_) => return Ok(State::Unknown),
                 Ok(None) => continue,

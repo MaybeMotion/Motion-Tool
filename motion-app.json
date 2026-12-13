@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "motion-tool",
   "name": "MotionTool",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "publisher": "MaybeMotion",
   "category": "Utilities",
   "summary": "Set up, tune and clean Windows: a fresh-install wizard, app installer, tweaks with undo, and a safe cleaner.",

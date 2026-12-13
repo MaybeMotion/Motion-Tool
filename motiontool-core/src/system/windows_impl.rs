@@ -338,6 +338,14 @@ impl System for WindowsSystem {
         subkeys(hive, key)
     }
 
+    fn desktop_layout(&self) -> Result<Option<String>> {
+        crate::desktop::win::current_layout().map(Some)
+    }
+
+    fn set_desktop_layout(&self, snapshot: &str) -> Result<()> {
+        crate::desktop::win::set_layout(snapshot)
+    }
+
     fn set_task_enabled(&self, path: &str, enabled: bool) -> Result<()> {
         let t = tasks::open(path)?
             .ok_or_else(|| Error::Other(format!("scheduled task {path} doesn't exist")))?;

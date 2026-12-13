@@ -154,6 +154,16 @@ pub trait System: Send + Sync {
 
     /// Names of a key's subkeys (empty if it doesn't exist).
     fn subkeys(&self, hive: Hive, key: &str) -> Result<Vec<String>>;
+
+    /// The desktop's icon layout (a [`crate::desktop::Snapshot`] as JSON); None
+    /// when there is no desktop to read.
+    fn desktop_layout(&self) -> Result<Option<String>> {
+        Ok(None)
+    }
+    /// Puts icons where a layout has them (new icons go into free cells).
+    fn set_desktop_layout(&self, _snapshot: &str) -> Result<()> {
+        Err(crate::Error::Other("there's no desktop here".into()))
+    }
 }
 
 /// `a\b\c` → [`a`, `a\b`, `a\b\c`].

@@ -341,6 +341,8 @@ pub enum Glyph {
     Flask,
     Restore,
     Folder,
+    Desktop,
+    Pin,
 }
 
 /// Line icons drawn so they stay sharp at any size. `s` is about 16.
@@ -453,6 +455,18 @@ pub fn glyph(p: &Painter, g: Glyph, c: Pos2, s: f32, color: Color32) {
         }
         Glyph::Folder => {
             p.add(Shape::closed_line(vec![at(-7.0, -5.5), at(-2.0, -5.5), at(0.0, -3.5), at(7.0, -3.5), at(7.0, 6.0), at(-7.0, 6.0)], st));
+        }
+        Glyph::Desktop => {
+            p.rect_stroke(rr(-7.5, -6.5, 7.5, 4.0), corner(1.8 * k), st, StrokeKind::Middle);
+            p.add(line(&[(-3.0, 7.0), (3.0, 7.0)]));
+            p.add(line(&[(0.0, 4.0), (0.0, 7.0)]));
+            for (x, y) in [(-4.2, -3.4), (-4.2, 0.6), (-0.4, -3.4)] {
+                p.rect_filled(rr(x - 1.3, y - 1.3, x + 1.3, y + 1.3), corner(0.6 * k), color);
+            }
+        }
+        Glyph::Pin => {
+            p.add(Shape::closed_line(vec![at(-3.5, -7.0), at(3.5, -7.0), at(2.5, -1.5), at(5.0, 1.5), at(-5.0, 1.5), at(-2.5, -1.5)], st));
+            p.add(line(&[(0.0, 1.5), (0.0, 7.5)]));
         }
     }
 }

@@ -172,6 +172,7 @@ pub fn show(app: &mut ToolApp, ui: &mut Ui, now: f64) {
                                 motiontool_core::history::Action::Setting { knob, .. } => knob.show(value),
                                 _ => value.clone(),
                             },
+                            Before::Desktop { snapshot } => motiontool_core::desktop::Snapshot::parse(snapshot).map(|s| s.describe()).unwrap_or_default(),
                         };
                         let after = match &c.action {
                             motiontool_core::history::Action::RegSet { value, .. } => value.to_string(),
@@ -179,6 +180,7 @@ pub fn show(app: &mut ToolApp, ui: &mut Ui, now: f64) {
                             motiontool_core::history::Action::ServiceStart { start, .. } => start.label().to_string(),
                             motiontool_core::history::Action::TaskEnabled { enabled, .. } => (if *enabled { "Enabled" } else { "Disabled" }).to_string(),
                             motiontool_core::history::Action::Setting { knob, value } => knob.show(value),
+                            motiontool_core::history::Action::DesktopLayout { snapshot } => motiontool_core::desktop::Snapshot::parse(snapshot).map(|s| s.describe()).unwrap_or_default(),
                         };
                         let line = format!("was {before}   →   set to {after}");
                         let g = one_line(ui, &line, egui::FontId::monospace(11.5), pal.muted, area.width() - 40.0);

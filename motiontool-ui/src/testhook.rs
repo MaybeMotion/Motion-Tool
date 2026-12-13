@@ -86,6 +86,12 @@ enum Shot {
     FreshDryRun,
     /// The restart dialog (closed again, never confirmed).
     FreshRestart,
+    /// Desktop page on a pretend desktop, sorted by colour with gaps.
+    DesktopColour,
+    /// Rows from the top right, one icon pinned.
+    DesktopRows,
+    /// The arrange dialog (closed again, never confirmed; dry run forced on).
+    DesktopDialog,
 }
 
 fn shots() -> Vec<Shot> {
@@ -115,8 +121,13 @@ fn shots() -> Vec<Shot> {
     if std::env::var("MOTIONTOOL_TEST_ONLY").is_ok_and(|o| o == "m6") {
         return m6.into_iter().collect();
     }
+    let desk = [Shot::Page(Route::Desktop), Shot::DesktopColour, Shot::DesktopRows, Shot::DesktopDialog];
+    if std::env::var("MOTIONTOOL_TEST_ONLY").is_ok_and(|o| o == "desktop") {
+        return desk.into_iter().collect();
+    }
     v.extend(m6);
     v.extend(m7);
+    v.extend(desk);
     if std::env::var("MOTIONTOOL_TEST_ONLY").is_ok_and(|o| o == "space") {
         v.clear();
         v.push(Shot::Page(Route::Space));
@@ -320,6 +331,23 @@ pub fn run(app: &mut ToolApp, ctx: &egui::Context, now: f64) {
                 }
             }
             Shot::FreshRestart => app.ask_restart(now),
+            Shot::DesktopColour => {
+                app.dialog = None;
+                app.settings.desktop.mode = motiontool_core::desktop::Mode::Colour;
+                app.settings.desktop.gaps = true;
+            }
+            Shot::DesktopRows => {
+                app.settings.desktop.mode = motiontool_core::desktop::Mode::Alphabetical;
+                app.settings.desktop.gaps = false;
+                app.settings.desktop.fill = motiontool_core::desktop::Fill::Rows;
+                app.settings.desktop.corner = motiontool_core::desktop::Corner::TopRight;
+                app.settings.desktop.pinned = vec![format!("{}\\System32\\cmd.exe", windir())];
+            }
+            Shot::DesktopDialog => {
+                // Never confirmed: arranging would move the real desktop's icons.
+                app.settings.dry_run = true;
+                app.test_ask_arrange(now);
+            }
             Shot::SpaceDupes => {
                 app.dialog = None;
                 app.space.tab = crate::pages::space::Tab::Duplicates;
@@ -377,6 +405,9 @@ pub fn run(app: &mut ToolApp, ctx: &egui::Context, now: f64) {
             Shot::FreshDialog => "fresh-dialog".to_string(),
             Shot::FreshDryRun => "fresh-dryrun".to_string(),
             Shot::FreshRestart => "fresh-restart-dialog".to_string(),
+            Shot::DesktopColour => "desktop-colour".to_string(),
+            Shot::DesktopRows => "desktop-rows-pinned".to_string(),
+            Shot::DesktopDialog => "desktop-arrange-dialog".to_string(),
         };
         let busy = |k| app.busy(k);
         use crate::app::JobKind as K;
@@ -471,4 +502,75 @@ fn save_png(path: &std::path::Path, image: &egui::ColorImage) {
     if let Some(buf) = image::RgbaImage::from_raw(w as u32, h as u32, bytes) {
         let _ = buf.save(path);
     }
+}
+
+fn windir() -> String {
+    std::env::var("WINDIR").unwrap_or_else(|_| r"C:\Windows".into())
+}
+
+/// A pretend desktop for the screenshots (real system files, so the icons are
+/// real), scattered over a 25 x 10 grid. The real desktop is never read or moved.
+pub fn fake_desktop() -> Option<crate::pages::desktop::Read> {
+    use motiontool_core::desktop::{Desktop, Flags, Grid, Item, Kind, P, R, RECYCLE_BIN};
+    if !crate::test_offscreen() {
+        return None;
+    }
+    let w = windir();
+    let s = format!(r"{w}\System32");
+    let list: Vec<(&str, String, Kind)> = vec![
+        ("Recycle Bin", RECYCLE_BIN.into(), Kind::System),
+        ("This PC", "::{20D04FE0-3AEA-1069-A2D8-08002B30309D}".into(), Kind::System),
+        ("Notepad", format!(r"{s}\notepad.exe"), Kind::App),
+        ("Calculator", format!(r"{s}\calc.exe"), Kind::App),
+        ("Command Prompt", format!(r"{s}\cmd.exe"), Kind::App),
+        ("Task Manager", format!(r"{s}\taskmgr.exe"), Kind::App),
+        ("Character Map", format!(r"{s}\charmap.exe"), Kind::App),
+        ("Magnifier", format!(r"{s}\magnify.exe"), Kind::App),
+        ("Keyboard", format!(r"{s}\osk.exe"), Kind::App),
+        ("Control Panel", format!(r"{s}\control.exe"), Kind::App),
+        ("Resource Monitor", format!(r"{s}\resmon.exe"), Kind::App),
+        ("Disk Cleanup", format!(r"{s}\cleanmgr.exe"), Kind::App),
+        ("DirectX Diagnostics", format!(r"{s}\dxdiag.exe"), Kind::App),
+        ("Remote Desktop", format!(r"{s}\mstsc.exe"), Kind::App),
+        ("System Information", format!(r"{s}\msinfo32.exe"), Kind::App),
+        ("Registry Editor", format!(r"{w}\regedit.exe"), Kind::App),
+        ("Explorer", format!(r"{w}\explorer.exe"), Kind::App),
+        ("Wallpapers", format!(r"{w}\Web\Wallpaper"), Kind::Folder),
+        ("Media", format!(r"{w}\Media"), Kind::Folder),
+        ("Fonts", format!(r"{w}\Fonts"), Kind::Folder),
+        ("win.ini", format!(r"{w}\win.ini"), Kind::File),
+        ("Alarm01.wav", format!(r"{w}\Media\Alarm01.wav"), Kind::File),
+        ("img0.jpg", format!(r"{w}\Web\Wallpaper\Windows\img0.jpg"), Kind::File),
+        ("Project 2", format!(r"{w}\Media\Windows Ding.wav"), Kind::File),
+        ("Project 10", format!(r"{w}\Media\Windows Error.wav"), Kind::File),
+    ];
+    let grid = Grid { work: R { left: 0, top: 0, right: 1888, bottom: 990 }, spacing: P::new(75, 98), origin: P::new(13, 2) };
+    let items: Vec<Item> = list
+        .into_iter()
+        .enumerate()
+        .map(|(i, (name, parsing, kind))| {
+            // Scattered, like a desktop that grew over time.
+            let (col, row) = ((i * 7 + i / 3) % 9, (i * 5 + 2) % 10);
+            let meta = std::fs::metadata(&parsing).ok();
+            Item {
+                name: name.into(),
+                kind,
+                modified: meta.as_ref().and_then(|m| m.modified().ok()).and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_secs() as i64),
+                size: meta.as_ref().filter(|m| m.is_file()).map(|m| m.len()),
+                pos: grid.pos(motiontool_core::desktop::Cell { col, row }),
+                parsing,
+            }
+        })
+        .collect();
+    let _com = motiontool_core::desktop::win::Com::init();
+    let mut images = std::collections::HashMap::new();
+    let mut colours = std::collections::HashMap::new();
+    for it in &items {
+        if let Some(img) = motiontool_core::shellicon::shell_image(&it.parsing, 48) {
+            colours.insert(it.parsing.clone(), motiontool_core::desktop::colour::dominant(&img.pixels));
+            images.insert(it.parsing.clone(), img);
+        }
+    }
+    let desk = Desktop { items, grid, flags: Flags { auto_arrange: true, snap_to_grid: true }, screen: R { left: 0, top: 0, right: 1888, bottom: 990 } };
+    Some(crate::pages::desktop::Read { desk, images, colours, icons_shown: Some(true), recycle_shown: Some(true) })
 }

@@ -41,6 +41,10 @@ pub enum Knob {
         interface: String,
         alias: String,
     },
+    /// Whether desktop icons are shown at all: "shown" / "hidden".
+    DesktopIcons,
+    /// The Recycle Bin in Windows' desktop icon settings: "shown" / "hidden".
+    RecycleBinIcon,
 }
 
 /// Well-known names for the power settings MotionTool uses.
@@ -67,6 +71,8 @@ impl Knob {
             Knob::Feature { name } => format!("knob:feature:{name}").to_ascii_lowercase(),
             Knob::PowerScheme => "knob:powerscheme".into(),
             Knob::Dns { interface, .. } => format!("knob:dns:{interface}").to_ascii_lowercase(),
+            Knob::DesktopIcons => "knob:desktop-icons".into(),
+            Knob::RecycleBinIcon => "knob:recycle-bin-icon".into(),
         }
     }
 
@@ -78,11 +84,13 @@ impl Knob {
             Knob::Feature { name } => format!("Windows feature {name}"),
             Knob::PowerScheme => "Active power plan".into(),
             Knob::Dns { alias, .. } => format!("DNS servers of \"{alias}\""),
+            Knob::DesktopIcons => "Desktop icons".into(),
+            Knob::RecycleBinIcon => "Recycle Bin on the desktop".into(),
         }
     }
 
     pub fn needs_admin(&self) -> bool {
-        !matches!(self, Knob::PowerScheme)
+        !matches!(self, Knob::PowerScheme | Knob::DesktopIcons | Knob::RecycleBinIcon)
     }
 
     /// Whether what's there now is what `wanted` asks for.
@@ -104,6 +112,7 @@ impl Knob {
     pub fn show(&self, v: &str) -> String {
         match self {
             Knob::Hibernate | Knob::Feature { .. } => if v == "on" { "On" } else { "Off" }.into(),
+            Knob::DesktopIcons | Knob::RecycleBinIcon => if v == "hidden" { "Hidden" } else { "Shown" }.into(),
             Knob::Power { .. } => match parse_power(v) {
                 Some((ac, dc, _)) if ac == dc => format!("{ac}"),
                 Some((ac, dc, _)) => format!("{ac} plugged in, {dc} on battery"),
@@ -282,6 +291,8 @@ pub(crate) mod real {
             }
             Knob::PowerScheme => Some(active_scheme()?),
             Knob::Dns { interface, .. } => crate::dns::read_static(interface)?,
+            Knob::DesktopIcons => Some(crate::desktop::win::icons_shown()?),
+            Knob::RecycleBinIcon => Some(crate::desktop::win::recycle_bin_shown()?),
         })
     }
 
@@ -376,6 +387,8 @@ pub(crate) mod real {
                 tool("powercfg.exe", &["/setactive", v])?;
             }
             Knob::Dns { alias, .. } => crate::dns::set_servers(alias, v)?,
+            Knob::DesktopIcons => crate::desktop::win::set_icons_shown(v != "hidden")?,
+            Knob::RecycleBinIcon => crate::desktop::win::set_recycle_bin_shown(v != "hidden")?,
         }
         Ok(())
     }

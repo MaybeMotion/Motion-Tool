@@ -289,6 +289,7 @@ fn short_label(a: &Action) -> String {
         Action::ServiceStart { service, .. } => format!("Service {service}"),
         Action::TaskEnabled { path, .. } => format!("Task {}", path.rsplit('\\').next().unwrap_or(path)),
         Action::Setting { knob, .. } => knob.label(),
+        Action::DesktopLayout { .. } => "Desktop icon layout".into(),
     }
 }
 

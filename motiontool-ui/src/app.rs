@@ -28,12 +28,13 @@ pub enum Route {
     Space,
     Uninstaller,
     Startup,
+    Desktop,
     History,
     Settings,
 }
 
 impl Route {
-    pub const ALL: [Route; 9] = [
+    pub const ALL: [Route; 10] = [
         Route::FreshInstall,
         Route::Apps,
         Route::Optimise,
@@ -41,6 +42,7 @@ impl Route {
         Route::Space,
         Route::Uninstaller,
         Route::Startup,
+        Route::Desktop,
         Route::History,
         Route::Settings,
     ];
@@ -54,6 +56,7 @@ impl Route {
             Route::Space => "Space Explorer",
             Route::Uninstaller => "Uninstaller",
             Route::Startup => "Startup",
+            Route::Desktop => "Desktop",
             Route::History => "History",
             Route::Settings => "Settings",
         }
@@ -69,6 +72,7 @@ impl Route {
             Route::Space => Glyph::Treemap,
             Route::Uninstaller => Glyph::Trash,
             Route::Startup => Glyph::Power,
+            Route::Desktop => Glyph::Desktop,
             Route::History => Glyph::Clock,
             Route::Settings => Glyph::Gear,
         }
@@ -83,6 +87,7 @@ impl Route {
             Route::Space => "space",
             Route::Uninstaller => "uninstaller",
             Route::Startup => "startup",
+            Route::Desktop => "desktop",
             Route::History => "history",
             Route::Settings => "settings",
         }
@@ -127,6 +132,7 @@ pub enum JobResult {
     FreshPrepared(Box<motiontool_core::fresh::Prepared>),
     ProfileLoaded { profile: Box<motiontool_core::profile::Profile>, label: String },
     FreshDone(Box<motiontool_core::fresh::Report>),
+    DesktopRead(Box<crate::pages::desktop::Read>),
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -163,6 +169,7 @@ pub enum JobKind {
     FreshPrepare,
     ProfileLoad,
     FreshRun,
+    DesktopRead,
 }
 
 pub struct Job {
@@ -207,6 +214,7 @@ pub struct ToolApp {
     pub uninstaller: crate::pages::uninstaller::UninstallView,
     pub startup: crate::pages::startup::StartupView,
     pub fresh: crate::pages::fresh::FreshView,
+    pub desktop: crate::pages::desktop::DesktopView,
     pub windows_label: String,
     #[cfg(feature = "testhook")]
     pub test: crate::testhook::TestState,
@@ -248,6 +256,7 @@ impl ToolApp {
             uninstaller: Default::default(),
             startup: Default::default(),
             fresh: Default::default(),
+            desktop: Default::default(),
             windows_label: windows_label(),
             #[cfg(feature = "testhook")]
             test: Default::default(),
@@ -508,6 +517,7 @@ impl ToolApp {
                     self.reload_history(now);
                     self.refresh_optimise_extras();
                     self.refresh_startup();
+                    self.after_desktop_change(dry_run, now);
                 }
                 (_, Ok(JobResult::Undone { outcome, dry_run })) => {
                     let n = outcome.diff.len();
@@ -529,6 +539,7 @@ impl ToolApp {
                     }
                     self.refresh_optimise_extras();
                     self.refresh_startup();
+                    self.after_desktop_change(dry_run, now);
                 }
                 (_, Ok(r @ (JobResult::TweakStates { .. } | JobResult::TweaksApplied(_) | JobResult::ExplorerRestarted { .. }))) => self.tweaks_finished(r, now),
                 (_, Ok(r @ (JobResult::AppsDetected { .. } | JobResult::AppsDone { .. } | JobResult::WingetShow(_) | JobResult::WingetRepaired(_)))) => {
@@ -539,6 +550,8 @@ impl ToolApp {
                 (_, Ok(r @ (JobResult::CleanScanned { .. } | JobResult::Cleaned { .. } | JobResult::DismAnalysed(_)))) => self.cleaner_finished(r, now),
                 (_, Ok(r @ (JobResult::AppsListed { .. } | JobResult::Uninstalled { .. } | JobResult::LeftoversRemoved(_)))) => self.uninstaller_finished(r, now),
                 (_, Ok(r @ JobResult::StartupListed { .. })) => self.startup_finished(r),
+                (_, Ok(JobResult::DesktopRead(r))) => self.desktop_read(*r, now),
+                (JobKind::DesktopRead, Err(e)) => self.desktop_failed(e, now),
                 (_, Ok(r @ (JobResult::FreshPrepared(_) | JobResult::ProfileLoaded { .. } | JobResult::FreshDone(_)))) => self.fresh_finished(r, now),
                 (JobKind::ProfileLoad, Err(e)) => self.toasts.push(ToastKind::Error, &crate::pages::fresh::load_error(&e), now),
                 (JobKind::UninstallList, Err(e)) => {
@@ -594,6 +607,7 @@ impl ToolApp {
             Route::Cleaner => crate::pages::cleaner::show(self, ui, now),
             Route::Uninstaller => crate::pages::uninstaller::show(self, ui, now),
             Route::Startup => crate::pages::startup::show(self, ui, now),
+            Route::Desktop => crate::pages::desktop::show(self, ui, now),
             Route::History => crate::pages::history::show(self, ui, now),
             Route::Settings => crate::pages::settings::show(self, ui, now),
         }

@@ -2,6 +2,7 @@
 
 pub mod apps;
 pub mod cleaner;
+pub mod desktop;
 pub mod history;
 pub mod fresh;
 pub mod optimise;

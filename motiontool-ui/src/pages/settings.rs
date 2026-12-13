@@ -45,6 +45,14 @@ pub fn show(app: &mut ToolApp, ui: &mut Ui, _now: f64) {
         });
     });
 
+    // ---------------------------------------------------------------- desktop
+    section(ui, &pal, "Desktop");
+    card(ui, &pal, |ui| {
+        row(ui, &pal, "Recycle Bin always top right", "After every desktop arrangement and restore, on the main screen. It's never part of the sort.", |ui| {
+            changed |= toggle(ui, &pal, &mut app.settings.desktop.recycle_top_right, reduced).changed();
+        });
+    });
+
     // ---------------------------------------------------------------- appearance
     section(ui, &pal, "Appearance");
     card(ui, &pal, |ui| {

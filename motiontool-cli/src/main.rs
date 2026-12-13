@@ -26,9 +26,11 @@
 //! motiontool profile list | show <src> | capture --name "Gaming PC" | new max-fps | run <src> --yes
 //! motiontool apply --profile gaming.motiontool.toml --yes      (src: a path, gist:<id> or a link)
 //! motiontool gpu
+//! motiontool desktop list | arrange --by name|colour|type|date|size|custom [--dry-run] | snapshot <name> | restore <name> | layouts
 //! ```
 
 mod apps;
+mod desktop;
 mod extras;
 mod m6;
 mod m7;
@@ -165,6 +167,11 @@ enum Cmd {
     },
     /// Graphics cards, their drivers, and the official driver pages.
     Gpu,
+    /// Arrange the desktop icons (sorted, with undo), save and restore layouts.
+    Desktop {
+        #[command(subcommand)]
+        action: desktop::DesktopCmd,
+    },
     /// Apply a harmless test change under HKCU\Software\Motion\MotionTool (undo it with `undo`).
     Selftest,
 }
@@ -321,6 +328,7 @@ fn run(cmd: Cmd, dry: bool, settings: &Settings) -> motiontool_core::Result<()> 
         Cmd::Profile { action } => m7::profile(action, dry, settings)?,
         Cmd::Apply { profile, yes } => m7::run(&profile, dry, yes)?,
         Cmd::Gpu => m7::gpus()?,
+        Cmd::Desktop { action } => desktop::run(action, dry, settings)?,
         Cmd::Selftest => {
             let out = eng.apply("Undo engine test", "cli", &history::self_test_actions(), dry)?;
             print_diff(&out.diff);

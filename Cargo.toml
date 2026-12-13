@@ -1,11 +1,11 @@
 [workspace]
 resolver = "2"
 # The shared Motion look (motion-theme, motion-ui) lives next to this repo in
-# Desktop\MotionShared and is used by every Motion app.
+# Dev\Motion\MotionShared and is used by every Motion app.
 members = ["motiontool-core", "motiontool-ui", "motiontool-cli"]
 
 [workspace.package]
-version = "1.0.0"
+version = "1.1.0"
 edition = "2021"
 authors = ["Louis B"]
 

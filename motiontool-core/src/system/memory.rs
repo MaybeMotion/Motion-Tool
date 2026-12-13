@@ -18,6 +18,8 @@ pub struct MemorySystem {
     settings: Mutex<HashMap<String, String>>,
     /// Keys whose writes fail, to test rollback.
     pub fail_on_key: Mutex<Option<String>>,
+    /// A pretend desktop for History's desktop layouts.
+    desktop: Mutex<Option<std::sync::Arc<crate::desktop::memory::MemShell>>>,
 }
 
 fn k(key: &str) -> String {
@@ -27,6 +29,11 @@ fn k(key: &str) -> String {
 impl MemorySystem {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// Gives this pretend PC a desktop (layouts apply with the Recycle Bin rule on).
+    pub fn set_desktop(&self, shell: std::sync::Arc<crate::desktop::memory::MemShell>) {
+        *self.desktop.lock().unwrap() = Some(shell);
     }
 
     pub fn add_service(&self, name: &str, start: StartType) {
@@ -236,5 +243,19 @@ impl System for MemorySystem {
             .collect();
         out.dedup();
         Ok(out)
+    }
+
+    fn desktop_layout(&self) -> Result<Option<String>> {
+        use crate::desktop::Shell;
+        match self.desktop.lock().unwrap().as_ref() {
+            Some(s) => Ok(Some(crate::desktop::Snapshot::of(&s.read()?).to_json())),
+            None => Ok(None),
+        }
+    }
+
+    fn set_desktop_layout(&self, snapshot: &str) -> Result<()> {
+        let shell = self.desktop.lock().unwrap().clone().ok_or_else(|| Error::Other("no desktop".into()))?;
+        let snap = crate::desktop::Snapshot::parse(snapshot)?;
+        crate::desktop::apply_snapshot(shell.as_ref(), &snap, true).map(|_| ())
     }
 }

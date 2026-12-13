@@ -27,6 +27,7 @@ pub mod bench;
 pub mod cleaner;
 pub mod cmd;
 pub mod delete;
+pub mod desktop;
 pub mod dns;
 pub mod elevation;
 pub mod error;

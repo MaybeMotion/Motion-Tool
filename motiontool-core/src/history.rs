@@ -48,6 +48,12 @@ pub enum Action {
         knob: Knob,
         value: String,
     },
+    /// Where every desktop icon sits, plus the view flags: a
+    /// [`crate::desktop::Snapshot`] as JSON. Only positions in the desktop view
+    /// change; no file is touched.
+    DesktopLayout {
+        snapshot: String,
+    },
 }
 
 impl Action {
@@ -66,6 +72,7 @@ impl Action {
             }
             Action::TaskEnabled { path, .. } => format!("task:{}", path.to_ascii_lowercase()),
             Action::Setting { knob, .. } => knob.target(),
+            Action::DesktopLayout { .. } => "desktop:layout".into(),
         }
     }
 
@@ -82,6 +89,7 @@ impl Action {
             Action::ServiceStart { service, .. } => format!("Service {service} (start type)"),
             Action::TaskEnabled { path, .. } => format!("Scheduled task {path}"),
             Action::Setting { knob, .. } => knob.label(),
+            Action::DesktopLayout { .. } => "Desktop icon layout".into(),
         }
     }
 
@@ -90,6 +98,7 @@ impl Action {
             Action::RegSet { hive, .. } | Action::RegDelete { hive, .. } => hive.needs_admin(),
             Action::ServiceStart { .. } | Action::TaskEnabled { .. } => true,
             Action::Setting { knob, .. } => knob.needs_admin(),
+            Action::DesktopLayout { .. } => false,
         }
     }
 }
@@ -112,6 +121,9 @@ pub enum Before {
     },
     Setting {
         value: String,
+    },
+    Desktop {
+        snapshot: String,
     },
 }
 
@@ -196,6 +208,19 @@ fn show_reg(v: &Option<RegValue>) -> String {
         .map_or_else(|| "(not set)".to_string(), |v| v.to_string())
 }
 
+/// A desktop layout in a few words ("42 icons, auto arrange on").
+fn describe_layout(snapshot: &str) -> String {
+    crate::desktop::Snapshot::parse(snapshot).map(|s| s.describe()).unwrap_or_else(|_| "(unreadable layout)".into())
+}
+
+/// Whether the desktop now (`now`) already has the layout `wanted`.
+fn layout_matches(wanted: &str, now: &str) -> bool {
+    match (crate::desktop::Snapshot::parse(wanted), crate::desktop::Snapshot::parse(now)) {
+        (Ok(w), Ok(n)) => w.matches(&n),
+        _ => false,
+    }
+}
+
 fn on_off(enabled: bool) -> &'static str {
     if enabled {
         "Enabled"
@@ -272,6 +297,10 @@ impl<'a> Engine<'a> {
                 .sys
                 .setting(knob)?
                 .map(|value| Before::Setting { value }),
+            Action::DesktopLayout { .. } => self
+                .sys
+                .desktop_layout()?
+                .map(|snapshot| Before::Desktop { snapshot }),
         })
     }
 
@@ -319,6 +348,18 @@ impl<'a> Engine<'a> {
                 true,
                 Some("Skipped: this PC doesn't have this setting".to_string()),
             ),
+            (Action::DesktopLayout { snapshot }, Some(Before::Desktop { snapshot: old })) => (
+                describe_layout(old),
+                describe_layout(snapshot),
+                layout_matches(snapshot, old),
+                None,
+            ),
+            (Action::DesktopLayout { .. }, None) => (
+                "(no desktop)".into(),
+                "-".into(),
+                true,
+                Some("Skipped: the desktop isn't reachable".to_string()),
+            ),
             _ => ("?".into(), "?".into(), true, None),
         };
         DiffLine {
@@ -363,6 +404,7 @@ impl<'a> Engine<'a> {
             Action::ServiceStart { service, start } => self.sys.set_service_start(service, *start),
             Action::TaskEnabled { path, enabled } => self.sys.set_task_enabled(path, *enabled),
             Action::Setting { knob, value } => self.sys.set_setting(knob, value),
+            Action::DesktopLayout { snapshot } => self.sys.set_desktop_layout(snapshot),
         }
     }
 
@@ -400,6 +442,9 @@ impl<'a> Engine<'a> {
             (Action::Setting { knob, .. }, Before::Setting { value }) => {
                 self.sys.set_setting(knob, value)
             }
+            (Action::DesktopLayout { .. }, Before::Desktop { snapshot }) => {
+                self.sys.set_desktop_layout(snapshot)
+            }
             _ => Err(Error::Other(
                 "history entry doesn't match its action".into(),
             )),
@@ -426,6 +471,10 @@ impl<'a> Engine<'a> {
                 .sys
                 .setting(knob)?
                 .is_some_and(|v| knob.matches(&v, value)),
+            Action::DesktopLayout { snapshot } => match self.sys.desktop_layout()? {
+                Some(now) => layout_matches(snapshot, &now),
+                None => false,
+            },
         })
     }
 
@@ -582,6 +631,7 @@ impl<'a> Engine<'a> {
                         Action::Setting { knob, .. } => knob.show(value),
                         _ => value.clone(),
                     },
+                    Before::Desktop { snapshot } => describe_layout(snapshot),
                 };
                 let drifted = !self.current_matches_after(c)?;
                 let note = drifted.then(|| {
